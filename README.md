@@ -2,9 +2,10 @@
 
 Launcher de coop local para Windows, com BattleBlock Theater, Hollow Knight Family Coop e Rhythm Doctor.
 
-## Versão 0.7.0
+## Versão 0.7.1
 
-- Rhythm Doctor: o app inclui o mod Pulso em Equipe 0.4.0 e permite instalar, atualizar, jogar com mod ou abrir o jogo original.
+- Rhythm Doctor: o app inclui o mod Pulso em Equipe 0.5.0 e permite instalar, atualizar, jogar com mod ou abrir o jogo original.
+- O cartão do jogo mostra a arte oficial. Durante as músicas, um aviso discreto identifica quem acertou ou errou; o menu F6 bloqueia as ações do jogo enquanto os controles são configurados.
 - No jogo, F6 abre as configurações de 1 a 4 jogadores, controles, personagens e escolha entre o coração de cima e o de baixo. Com 3 jogadores a divisão é 2+1; com 4, 2+2. Os jogadores no mesmo coração precisam acertar o pulso juntos.
 - Os retratos são carregados dos arquivos do jogo instalado, sem redistribuir as imagens do jogo neste repositório.
 
@@ -27,5 +28,7 @@ O launcher lê `updates-v3.json` do site. Ao publicar uma nova versão do aplica
 O pacote `BattleBlock-mod-*.xml` descreve patches por hash do executável original. Builds não reconhecidos não são modificados. O código fonte do launcher está em `src/`.
 
 Arte promocional de Hollow Knight: [Team Cherry](https://www.hollowknight.com/). A capa de BattleBlock Theater vem da biblioteca Steam. Projeto independente dos criadores dos jogos.
+
+Arte promocional de Rhythm Doctor: [7th Beat Games na Steam](https://store.steampowered.com/app/774181/Rhythm_Doctor/).
 
 O Family Coop é uma adaptação do [HollowKnight-Local8](https://github.com/RaulSB-code/HollowKnight-Local8). O arquivo completo requer uma instalação existente com o Modding API; o launcher guarda a DLL anterior com sufixo `.previous`.

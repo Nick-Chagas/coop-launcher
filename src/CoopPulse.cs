@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace CoopLauncher.RhythmDoctor
 {
-    [BepInPlugin("nickchagas.cooplauncher.rhythmdoctor", "Coop Pulse", "0.4.0")]
+    [BepInPlugin("nickchagas.cooplauncher.rhythmdoctor", "Coop Pulse", "0.5.0")]
     public sealed class CoopPulse : BaseUnityPlugin
     {
         private static CoopPulse instance;
@@ -105,18 +105,71 @@ namespace CoopLauncher.RhythmDoctor
             }
         }
 
+        [HarmonyPatch(typeof(RDInput), "get_anyKeyDown")]
+        [HarmonyPostfix]
+        private static void BlockAnyKeyDuringSetup(ref bool __result)
+        {
+            if (!System.Object.ReferenceEquals(instance, null) && instance.menuOpen) __result = false;
+        }
+
+        [HarmonyPatch(typeof(RDInput), "GetState")]
+        [HarmonyPostfix]
+        private static void BlockActionsDuringSetup(ref bool __result)
+        {
+            if (!System.Object.ReferenceEquals(instance, null) && instance.menuOpen) __result = false;
+        }
+
+        [HarmonyPatch(typeof(RDInput), "get_controlIsPressed")]
+        [HarmonyPostfix]
+        private static void BlockControlDuringSetup(ref bool __result)
+        {
+            if (!System.Object.ReferenceEquals(instance, null) && instance.menuOpen) __result = false;
+        }
+
+        [HarmonyPatch(typeof(RDUtils), "WentDown")]
+        [HarmonyPostfix]
+        private static void BlockGameKeyDownDuringSetup(ref bool __result)
+        {
+            if (!System.Object.ReferenceEquals(instance, null) && instance.menuOpen) __result = false;
+        }
+
+        [HarmonyPatch(typeof(RDUtils), "IsPressed")]
+        [HarmonyPostfix]
+        private static void BlockGameKeyHeldDuringSetup(ref bool __result)
+        {
+            if (!System.Object.ReferenceEquals(instance, null) && instance.menuOpen) __result = false;
+        }
+
+        [HarmonyPatch(typeof(scnGame), "OnGUI")]
+        [HarmonyPrefix]
+        private static bool BeforeGameGui()
+        {
+            if (System.Object.ReferenceEquals(instance, null) || !instance.menuOpen) return true;
+            instance.OnGUI();
+            return false;
+        }
+
         [HarmonyPatch(typeof(scnGame), "OnGUI")]
         [HarmonyPostfix]
         private static void AfterGameGui()
         {
-            if (!System.Object.ReferenceEquals(instance, null)) instance.OnGUI();
+            if (!System.Object.ReferenceEquals(instance, null) && !instance.menuOpen) instance.OnGUI();
+        }
+
+        [HarmonyPatch(typeof(scnBase), "OnGUI")]
+        [HarmonyPrefix]
+        private static bool BeforeMenuGui()
+        {
+            if (System.Object.ReferenceEquals(instance, null) || !instance.menuOpen || scnGame.instance != null) return true;
+            instance.OnGUI();
+            return false;
         }
 
         [HarmonyPatch(typeof(scnBase), "OnGUI")]
         [HarmonyPostfix]
         private static void AfterMenuGui()
         {
-            if (!System.Object.ReferenceEquals(instance, null) && scnGame.instance == null) instance.OnGUI();
+            if (!System.Object.ReferenceEquals(instance, null) && scnGame.instance == null && !instance.menuOpen) instance.OnGUI();
         }
 
         private void ProcessInput()
@@ -144,6 +197,12 @@ namespace CoopLauncher.RhythmDoctor
             if (menuOpen && listening >= 0) ListenForBinding();
             for (int i = 0; i < Players; i++)
                 if (GetDown(i)) inputFlashUntil[i] = Time.unscaledTime + 0.35f;
+            if (menuOpen)
+            {
+                ClearMenuInput();
+                Input.ResetInputAxes();
+                return;
+            }
             if (!coopEnabled.Value) return;
 
             scnGame game = scnGame.instance;
@@ -174,8 +233,6 @@ namespace CoopLauncher.RhythmDoctor
             previousAudioPos = now;
             DetectDualHeartLevel(game);
             ClearNativeInput();
-            if (menuOpen) return;
-
             if (dualHeartLevel)
             {
                 ProcessLane(game, now, lanes[0], 0, false);
@@ -225,6 +282,24 @@ namespace CoopLauncher.RhythmDoctor
             lastP2Press = false;
         }
 
+        private void ClearMenuInput()
+        {
+            ClearNativeInput();
+            RDInput.skipPressed = false;
+            RDInput.restartPressed = false;
+            RDInput.cancelPress = false;
+            RDInput.cancelIsPressed = false;
+            RDInput.cancelRelease = false;
+            RDInput.quitPressed = false;
+            RDInput.leftPress = RDInput.leftIsPressed = RDInput.leftRelease = false;
+            RDInput.rightPress = RDInput.rightIsPressed = RDInput.rightRelease = false;
+            RDInput.upPress = RDInput.upIsPressed = RDInput.upRelease = false;
+            RDInput.downPress = RDInput.downIsPressed = RDInput.downRelease = false;
+            RDInput.finerControlPress = RDInput.finerControlIsPressed = RDInput.finerControlRelease = false;
+            RDInput.faceLeftPress = RDInput.faceLeftIsPressed = RDInput.faceLeftRelease = false;
+            RDInput.faceUpPress = RDInput.faceUpIsPressed = RDInput.faceUpRelease = false;
+        }
+
         private void ProcessLane(scnGame game, double now, LaneState state, int lane, bool bothOnly)
         {
             double margin = Math.Max(0.14, scnGame.GetHitMargin(lane == 1 ? RDPlayer.P2 : RDPlayer.P1));
@@ -272,7 +347,7 @@ namespace CoopLauncher.RhythmDoctor
                 {
                     bool good = Math.Abs(now - state.TargetTime) <= margin && !state.Pressed[i];
                     feedbackGood[i] = good;
-                    feedbackUntil[i] = Time.unscaledTime + 0.45f;
+                    feedbackUntil[i] = Time.unscaledTime + 0.7f;
                     if (good)
                     {
                         state.Pressed[i] = true;
@@ -342,7 +417,12 @@ namespace CoopLauncher.RhythmDoctor
         private void FinishTarget(LaneState state, int lane)
         {
             for (int i = 0; i < Players; i++)
-                if (lane == -1 || Heart(i) == lane) misses[i]++;
+                if ((lane == -1 || Heart(i) == lane) && !state.Pressed[i])
+                {
+                    misses[i]++;
+                    feedbackGood[i] = false;
+                    feedbackUntil[i] = Time.unscaledTime + 0.7f;
+                }
         }
 
         private void ClearConsumed()
@@ -612,8 +692,10 @@ namespace CoopLauncher.RhythmDoctor
                     Text(new Rect(left + 69f, y, 110f, 27f), "J" + (i + 1) + " " + characterNames[CharacterIndex(i)], smallStyle, color);
                     Text(new Rect(left + 176f, y, 25f, 27f), Heart(i) == 0 ? "▲" : "▼", rowStyle,
                         Heart(i) == 0 ? new Color32(255, 113, 143, 255) : new Color32(87, 222, 236, 255));
-                    Text(new Rect(left + 204f, y + 1f, 99f, 25f), hits[i] + " AC · " + misses[i] + " ER", smallStyle,
-                        new Color32(198, 204, 229, 255));
+                    bool recent = feedbackUntil[i] > Time.unscaledTime;
+                    Text(new Rect(left + 204f, y + 1f, 99f, 25f), recent ?
+                        (feedbackGood[i] ? "✓ ACERTOU" : "× ERROU") : hits[i] + " AC · " + misses[i] + " ER",
+                        smallStyle, recent ? color : new Color32(198, 204, 229, 255));
                 }
             float buttonY = playing ? 87f + Players * 30f : 84f;
             if (Button(new Rect(left + 13f, buttonY, 286f, 23f), "F6  CONFIGURAR JOGADORES", new Color32(50, 62, 93, 255)))

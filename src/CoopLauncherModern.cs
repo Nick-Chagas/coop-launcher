@@ -104,7 +104,7 @@ internal static class CoopLauncherModern
         exploreNav.Click += (s, e) => ShowExplore();
         libraryNav.Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.7.0\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
+            "Coop Launcher 0.7.1\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -155,6 +155,9 @@ internal static class CoopLauncherModern
         var hollow = Artwork("HollowKnight-header.jpg");
         Find<Image>("ExploreHollowHero").Source = hollow;
         Find<Image>("HollowLibraryCover").Source = hollow;
+        var rhythm = Artwork("RhythmDoctor-header.jpg");
+        Find<Image>("ExploreRhythmCover").Source = rhythm;
+        Find<Image>("RhythmLibraryCover").Source = rhythm;
     }
 
     private static BitmapImage Artwork(string resource)
