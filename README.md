@@ -24,6 +24,8 @@ Launcher de coop local para Windows, com BattleBlock Theater, Hollow Knight Fami
 
 [Baixar o Coop Launcher](https://nick-chagas.github.io/coop-launcher/). Cada pessoa precisa ter o próprio jogo instalado. Este repositório não distribui o executável do jogo.
 
+O mod de Rhythm Doctor também pode ser [baixado separadamente com instalador](https://nick-chagas.github.io/coop-launcher/downloads/Pulso-em-Equipe-Rhythm-Doctor-0.5.0.zip). Extraia o ZIP, feche o jogo e execute `Instalar.bat`; o instalador pede `Rhythm Doctor.exe` quando necessário. SHA-256: `C907DF632620AD269139AF6FB997A30F82C1938FE0B061EE473216B51270FAF9`.
+
 ## Publicar atualizações
 
 O launcher lê `updates-v3.json` do site. Ao publicar uma nova versão do aplicativo ou do mod, adicione o arquivo com um nome novo em `downloads/`, calcule o SHA-256, atualize a versão, a URL e o hash no manifesto, e publique o commit. O manifesto legado `updates.json` continua sem oferecer patch do Family Coop ao launcher 0.5.0.
