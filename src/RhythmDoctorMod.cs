@@ -5,6 +5,8 @@ using System.IO;
 using System.IO.Compression;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
 
 internal static class RhythmDoctorMod
 {
@@ -21,6 +23,66 @@ internal static class RhythmDoctorMod
     }
 
     internal static string Root(string exe) { return Path.GetDirectoryName(exe); }
+
+    internal static string FindInstalledGame()
+    {
+        var libraries = new List<string>();
+        var candidates = new List<string> { @"C:\Games\Rhythm Doctor\Rhythm Doctor.exe" };
+        string steam = null;
+        try
+        {
+            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam"))
+                if (key != null) steam = key.GetValue("SteamPath") as string;
+        }
+        catch { }
+        if (!String.IsNullOrWhiteSpace(steam)) libraries.Add(steam);
+        libraries.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam"));
+        try
+        {
+            foreach (DriveInfo drive in DriveInfo.GetDrives())
+            {
+                if (drive.DriveType != DriveType.Fixed || !drive.IsReady) continue;
+                string root = drive.RootDirectory.FullName;
+                candidates.Add(Path.Combine(root, "Games", "Rhythm Doctor", "Rhythm Doctor.exe"));
+                candidates.Add(Path.Combine(root, "Hydra", "Rhythm Doctor", "Rhythm Doctor.exe"));
+                candidates.Add(Path.Combine(root, "Hydra", "Games", "Rhythm Doctor", "Rhythm Doctor.exe"));
+                libraries.Add(Path.Combine(root, "SteamLibrary"));
+                libraries.Add(Path.Combine(root, "Steam"));
+            }
+        }
+        catch { }
+        for (int i = 0; i < libraries.Count; i++)
+        {
+            string library = libraries[i];
+            try
+            {
+                string folders = Path.Combine(library, "steamapps", "libraryfolders.vdf");
+                if (!File.Exists(folders)) continue;
+                foreach (Match match in Regex.Matches(File.ReadAllText(folders), "\"path\"\\s*\"([^\"]+)\"", RegexOptions.IgnoreCase))
+                {
+                    string path = match.Groups[1].Value.Replace("\\\\", "\\");
+                    if (!libraries.Exists(x => x.Equals(path, StringComparison.OrdinalIgnoreCase))) libraries.Add(path);
+                }
+            }
+            catch { }
+        }
+        foreach (string library in libraries)
+        {
+            try
+            {
+                string manifest = Path.Combine(library, "steamapps", "appmanifest_774181.acf");
+                if (File.Exists(manifest))
+                {
+                    Match match = Regex.Match(File.ReadAllText(manifest), "\"installdir\"\\s*\"([^\"]+)\"", RegexOptions.IgnoreCase);
+                    if (match.Success) candidates.Add(Path.Combine(library, "steamapps", "common", match.Groups[1].Value, "Rhythm Doctor.exe"));
+                }
+                candidates.Add(Path.Combine(library, "steamapps", "common", "Rhythm Doctor", "Rhythm Doctor.exe"));
+            }
+            catch { }
+        }
+        foreach (string candidate in candidates) if (Exists(candidate)) return candidate;
+        return null;
+    }
 
     internal static string InstalledVersion(string exe)
     {

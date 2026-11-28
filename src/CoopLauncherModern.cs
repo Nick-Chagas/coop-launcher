@@ -104,7 +104,7 @@ internal static class CoopLauncherModern
         exploreNav.Click += (s, e) => ShowExplore();
         libraryNav.Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.7.1\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
+            "Coop Launcher 0.7.2\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -132,7 +132,7 @@ internal static class CoopLauncherModern
         hollowExe = LoadHollowPath();
         hollowAdded = File.Exists(Path.Combine(ConfigDirectory(), "hollowknight.added"));
         rhythmExe = LoadRhythmPath();
-        rhythmAdded = File.Exists(Path.Combine(ConfigDirectory(), "rhythmdoctor.added"));
+        rhythmAdded = File.Exists(Path.Combine(ConfigDirectory(), "rhythmdoctor.added")) || RhythmDoctorMod.Exists(rhythmExe);
         Refresh();
         if (hollowAdded && HollowReady()) CreateHollowShortcuts();
         if (added || hollowAdded || rhythmAdded) ShowLibrary(); else ShowExplore();
@@ -182,6 +182,8 @@ internal static class CoopLauncherModern
 
     private static void CheckUpdates(bool manual, bool familyOnly = false, bool battleOnly = false)
     {
+        if (!RhythmDoctorMod.Exists(rhythmExe)) rhythmExe = LoadRhythmPath();
+        RefreshRhythm();
         if (familyOnly && !HollowGameExists())
         {
             MessageBox.Show(window, "Localize primeiro o Hollow Knight.", "Atualizar Family Coop", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -199,11 +201,25 @@ internal static class CoopLauncherModern
         updatesStatus.Text = "Buscando versões...";
         System.Threading.Tasks.Task.Run(() =>
         {
+            bool installedBundledRhythm = false;
+            string localRhythmError = null;
             try
             {
+                if (!familyOnly && !battleOnly && RhythmDoctorMod.Exists(rhythmExe))
+                {
+                    string localVersion = RhythmDoctorMod.InstalledVersion(rhythmExe);
+                    if (localVersion == "0.0.0" ||
+                        (localVersion != "outra versão" && CoopUpdates.IsNewer(RhythmDoctorMod.Version, localVersion)))
+                    {
+                        try { RhythmDoctorMod.InstallBundled(rhythmExe); installedBundledRhythm = true; }
+                        catch (Exception ex) { localRhythmError = ex.Message; }
+                    }
+                }
                 UpdateManifest manifest = CoopUpdates.FetchManifest();
                 window.Dispatcher.BeginInvoke(new Action(() =>
                 {
+                    if (!RhythmDoctorMod.Exists(rhythmExe)) rhythmExe = LoadRhythmPath();
+                    RefreshRhythm();
                     updatesButton.IsEnabled = true;
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
@@ -217,11 +233,13 @@ internal static class CoopLauncherModern
                         ((manual && battleOnly) || (state == ModState.Installed &&
                         (CoopUpdates.IsNewer(manifest.battleVersion, CoopUpdates.BattleVersion()) || !BattleBlockMod.LatestInstalled(selectedExe))));
                     string installedRhythm = RhythmDoctorMod.InstalledVersion(rhythmExe);
-                    bool rhythmUpdate = !familyOnly && !battleOnly && rhythmAdded &&
-                        installedRhythm != "0.0.0" && installedRhythm != "outra versão" &&
-                        CoopUpdates.ValidAsset(manifest.rhythmUrl, manifest.rhythmSha256) &&
-                        CoopUpdates.IsNewer(manifest.rhythmVersion, installedRhythm);
-                    updatesStatus.Text = appUpdate || modUpdate || battleUpdate || rhythmUpdate ? "Atualização disponível" : "Tudo atualizado";
+                    bool rhythmUpdate = !familyOnly && !battleOnly && localRhythmError == null && RhythmDoctorMod.Exists(rhythmExe) &&
+                        (installedRhythm == "0.0.0" ||
+                        (installedRhythm != "outra versão" && CoopUpdates.IsNewer(manifest.rhythmVersion, installedRhythm)));
+                    updatesStatus.Text = installedBundledRhythm ? "Mod Rhythm Doctor instalado" :
+                        localRhythmError != null ? "Mod Rhythm Doctor pendente" :
+                        appUpdate || modUpdate || battleUpdate || rhythmUpdate ? "Atualização disponível" :
+                        !RhythmDoctorMod.Exists(rhythmExe) ? "Rhythm Doctor: localize o jogo" : "Tudo atualizado";
                     if (appUpdate && MessageBox.Show(window, "Nova versão do Coop Launcher: " + manifest.launcherVersion + ". Atualizar agora?", "Atualização do app", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {
                         InstallUpdate(() => CoopUpdates.UpdateLauncher(manifest));
@@ -231,9 +249,15 @@ internal static class CoopLauncherModern
                         InstallUpdate(() => CoopUpdates.InstallFamilyFull(manifest, Path.GetDirectoryName(hollowExe)));
                     if (battleUpdate && MessageBox.Show(window, "Nova versão do mod BattleBlock: " + manifest.battleVersion + ". Atualizar agora?", "Atualização do mod", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                         InstallUpdate(() => CoopUpdates.UpdateBattle(manifest, selectedExe));
-                    if (rhythmUpdate && MessageBox.Show(window, "Nova versão do Pulso em Equipe: " + manifest.rhythmVersion + ". Feche o jogo e atualize agora?", "Atualização do mod", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-                        InstallUpdate(() => CoopUpdates.UpdateRhythm(manifest, rhythmExe));
-                    if (manual && !appUpdate && !modUpdate && !battleUpdate && !rhythmUpdate) MessageBox.Show(window, familyOnly && !HollowModPresent() ? "Não encontrei o mod do Hollow Knight nessa instalação. Confira o caminho do jogo e o Modding API." : "Nenhuma atualização publicada no momento.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
+                    if (rhythmUpdate)
+                        InstallUpdate(() =>
+                        {
+                            if (CoopUpdates.IsNewer(manifest.rhythmVersion, RhythmDoctorMod.Version))
+                                CoopUpdates.UpdateRhythm(manifest, rhythmExe);
+                            else RhythmDoctorMod.InstallBundled(rhythmExe);
+                        });
+                    if (manual && localRhythmError != null) MessageBox.Show(window, localRhythmError, "Atualizar Rhythm Doctor", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    if (manual && !installedBundledRhythm && localRhythmError == null && !appUpdate && !modUpdate && !battleUpdate && !rhythmUpdate) MessageBox.Show(window, familyOnly && !HollowModPresent() ? "Não encontrei o mod do Hollow Knight nessa instalação. Confira o caminho do jogo e o Modding API." : "Nenhuma atualização publicada no momento.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 }));
             }
             catch (Exception ex)
@@ -244,7 +268,8 @@ internal static class CoopLauncherModern
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
-                    updatesStatus.Text = "Sem conexão com o servidor";
+                    RefreshRhythm();
+                    updatesStatus.Text = installedBundledRhythm ? "Mod Rhythm Doctor instalado; servidor indisponível" : "Sem conexão com o servidor";
                     if (manual) MessageBox.Show(window, ex.Message, "Verificar atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }));
             }
@@ -596,8 +621,7 @@ internal static class CoopLauncherModern
                 return File.ReadAllText(saved).Trim();
         }
         catch { }
-        string local = @"C:\Games\Rhythm Doctor\Rhythm Doctor.exe";
-        return RhythmDoctorMod.Exists(local) ? local : null;
+        return RhythmDoctorMod.FindInstalledGame();
     }
 
     private static void AddRhythmToLibrary()
@@ -632,7 +656,7 @@ internal static class CoopLauncherModern
     {
         bool found = RhythmDoctorMod.Exists(rhythmExe);
         string version = found ? RhythmDoctorMod.InstalledVersion(rhythmExe) : "0.0.0";
-        rhythmLibraryGame.Visibility = rhythmAdded ? Visibility.Visible : Visibility.Collapsed;
+        rhythmLibraryGame.Visibility = Visibility.Visible;
         Find<Button>("RhythmAddButton").Content = rhythmAdded ? "Abrir" : "＋  Adicionar";
         rhythmGamePath.Text = found ? rhythmExe : "Jogo ainda não localizado";
         bool latest = version != "0.0.0" && version != "outra versão" &&
@@ -650,7 +674,8 @@ internal static class CoopLauncherModern
 
     private static void RhythmPrimaryAction()
     {
-        if (!RhythmDoctorMod.Exists(rhythmExe)) { ChooseRhythm(); return; }
+        if (!RhythmDoctorMod.Exists(rhythmExe)) ChooseRhythm();
+        if (!RhythmDoctorMod.Exists(rhythmExe)) return;
         string installed = RhythmDoctorMod.InstalledVersion(rhythmExe);
         if (installed == "0.0.0" || installed == "outra versão" ||
             CoopUpdates.IsNewer(RhythmDoctorMod.Version, installed))
@@ -669,7 +694,8 @@ internal static class CoopLauncherModern
 
     private static void RhythmModAction()
     {
-        if (!RhythmDoctorMod.Exists(rhythmExe)) { ChooseRhythm(); return; }
+        if (!RhythmDoctorMod.Exists(rhythmExe)) ChooseRhythm();
+        if (!RhythmDoctorMod.Exists(rhythmExe)) return;
         string installed = RhythmDoctorMod.InstalledVersion(rhythmExe);
         if (installed == "0.0.0" || installed == "outra versão" ||
             CoopUpdates.IsNewer(RhythmDoctorMod.Version, installed))

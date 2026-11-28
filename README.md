@@ -2,7 +2,10 @@
 
 Launcher de coop local para Windows, com BattleBlock Theater, Hollow Knight Family Coop e Rhythm Doctor.
 
-## Versão 0.7.1
+## Versão 0.7.2
+
+- Corrige a atualização de Rhythm Doctor em novas instalações: o cartão fica visível, o jogo é localizado nas bibliotecas da Steam e em pastas comuns, e o pacote incluído é instalado ao abrir o launcher atualizado quando o jogo está presente.
+- O botão geral de atualização também instala o mod ausente. Se o jogo estiver em uma pasta diferente, use **Localizar jogo** no cartão de Rhythm Doctor.
 
 - Rhythm Doctor: o app inclui o mod Pulso em Equipe 0.5.0 e permite instalar, atualizar, jogar com mod ou abrir o jogo original.
 - O cartão do jogo mostra a arte oficial. Durante as músicas, um aviso discreto identifica quem acertou ou errou; o menu F6 bloqueia as ações do jogo enquanto os controles são configurados.
