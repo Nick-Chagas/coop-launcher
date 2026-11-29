@@ -10,14 +10,14 @@ mesmo coração, cada pessoa assume uma linha. Com apenas uma linha, os dois
 precisam apertar juntos. Em músicas com apenas um coração, todos jogam juntos.
 
 F6: abre o menu para conectar cada tecla ou controle, testar as entradas,
-escolher o coração, retrato e nome de cada jogador.
+escolher o coração e a foto de cada jogador.
 F8: alterna entre 1, 2, 3 e 4 pessoas (o padrão é 4).
 F7: liga ou desliga o mod. Desligado, o jogo usa os controles originais.
 
-Durante a música, a faixa QUEM APERTA mostra cada coração, os jogadores e os
-nomes. O aviso com o nome e ERROU aparece só após uma falha. Menus e
-cutscenes conservam os comandos normais do jogo; o botão A do controle também
-confirma a tela de game over. Edega e Cole (DJ) estão na seleção de retratos.
+Durante a música, a faixa QUEM APERTA mostra os números dos jogadores de cada
+coração. O mod não exibe avisos de erro próprios. Menus e cutscenes conservam
+os comandos normais do jogo; o botão A do controle também confirma a tela de
+game over. As fotos são apenas indicadores visuais dos jogadores.
 Enquanto o menu F6 estiver aberto, as entradas de configuração não acionam
 o jogo.
 
