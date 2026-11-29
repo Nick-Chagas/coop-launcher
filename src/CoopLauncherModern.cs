@@ -29,11 +29,17 @@ internal static class CoopLauncherModern
     private static FrameworkElement libraryGame;
     private static FrameworkElement hollowLibraryGame;
     private static FrameworkElement rhythmLibraryGame;
+    private static FrameworkElement stardewLibraryGame;
     private static Button rhythmPrimaryButton;
     private static Button rhythmUpdateButton;
     private static Button rhythmOriginalButton;
     private static TextBlock rhythmStatus;
     private static TextBlock rhythmGamePath;
+    private static Button stardewPrimaryButton;
+    private static Button stardewUpdateButton;
+    private static Button stardewOriginalButton;
+    private static TextBlock stardewStatus;
+    private static TextBlock stardewGamePath;
     private static Button hollowAddButton;
     private static Button hollowPrimaryButton;
     private static Button hollowSkinButton;
@@ -50,9 +56,11 @@ internal static class CoopLauncherModern
     private static string selectedExe;
     private static string hollowExe;
     private static string rhythmExe;
+    private static string stardewExe;
     private static bool added;
     private static bool hollowAdded;
     private static bool rhythmAdded;
+    private static bool stardewAdded;
     private static ModState state;
 
     [STAThread]
@@ -82,6 +90,7 @@ internal static class CoopLauncherModern
         libraryGame = Find<FrameworkElement>("LibraryGame");
         hollowLibraryGame = Find<FrameworkElement>("HollowLibraryGame");
         rhythmLibraryGame = Find<FrameworkElement>("RhythmLibraryGame");
+        stardewLibraryGame = Find<FrameworkElement>("StardewLibraryGame");
         hollowAddButton = Find<Button>("HollowAddButton");
         hollowPrimaryButton = Find<Button>("HollowPrimaryButton");
         hollowSkinButton = Find<Button>("HollowSkinButton");
@@ -100,11 +109,16 @@ internal static class CoopLauncherModern
         rhythmOriginalButton = Find<Button>("RhythmOriginalButton");
         rhythmStatus = Find<TextBlock>("RhythmStatus");
         rhythmGamePath = Find<TextBlock>("RhythmGamePath");
+        stardewPrimaryButton = Find<Button>("StardewPrimaryButton");
+        stardewUpdateButton = Find<Button>("StardewUpdateButton");
+        stardewOriginalButton = Find<Button>("StardewOriginalButton");
+        stardewStatus = Find<TextBlock>("StardewStatus");
+        stardewGamePath = Find<TextBlock>("StardewGamePath");
         LoadArtwork();
         exploreNav.Click += (s, e) => ShowExplore();
         libraryNav.Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.7.6\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
+            "Coop Launcher 0.8.0\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -124,6 +138,11 @@ internal static class CoopLauncherModern
         rhythmPrimaryButton.Click += (s, e) => RhythmPrimaryAction();
         rhythmOriginalButton.Click += (s, e) => LaunchRhythm(false);
         rhythmUpdateButton.Click += (s, e) => RhythmModAction();
+        Find<Button>("StardewAddButton").Click += (s, e) => AddStardewToLibrary();
+        Find<Button>("StardewChooseButton").Click += (s, e) => ChooseStardew();
+        stardewPrimaryButton.Click += (s, e) => StardewPrimaryAction();
+        stardewOriginalButton.Click += (s, e) => LaunchStardew(false);
+        stardewUpdateButton.Click += (s, e) => StardewUpdateAction();
         updatesButton.Click += (s, e) => CheckUpdates(true);
         selectedExe = LoadSavedPath();
         if (string.IsNullOrEmpty(selectedExe) || !File.Exists(selectedExe)) selectedExe = DefaultSteamPath();
@@ -133,9 +152,11 @@ internal static class CoopLauncherModern
         hollowAdded = File.Exists(Path.Combine(ConfigDirectory(), "hollowknight.added"));
         rhythmExe = LoadRhythmPath();
         rhythmAdded = File.Exists(Path.Combine(ConfigDirectory(), "rhythmdoctor.added")) || RhythmDoctorMod.Exists(rhythmExe);
+        stardewExe = LoadStardewPath();
+        stardewAdded = File.Exists(Path.Combine(ConfigDirectory(), "stardew.added")) || StardewMod.InstalledVersion(stardewExe) != "0.0.0";
         Refresh();
         if (hollowAdded && HollowReady()) CreateHollowShortcuts();
-        if (added || hollowAdded || rhythmAdded) ShowLibrary(); else ShowExplore();
+        if (added || hollowAdded || rhythmAdded || stardewAdded) ShowLibrary(); else ShowExplore();
         window.ContentRendered += (s, e) => CheckUpdates(false);
         app.Run(window);
     }
@@ -198,6 +219,7 @@ internal static class CoopLauncherModern
         hollowUpdateButton.IsEnabled = false;
         battleUpdateButton.IsEnabled = false;
         rhythmUpdateButton.IsEnabled = false;
+        stardewUpdateButton.IsEnabled = false;
         updatesStatus.Text = "Buscando versões...";
         System.Threading.Tasks.Task.Run(() =>
         {
@@ -224,6 +246,7 @@ internal static class CoopLauncherModern
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
+                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
                     bool appUpdate = !familyOnly && !battleOnly && CoopUpdates.IsNewer(manifest.launcherVersion, CoopUpdates.LauncherVersion) && CoopUpdates.ValidAsset(manifest.launcherUrl, manifest.launcherSha256);
                     bool modUpdate = !battleOnly && HollowGameExists() && HollowModPresent() &&
                         CoopUpdates.ValidAsset(manifest.familyFullUrl, manifest.familyFullSha256) &&
@@ -236,9 +259,12 @@ internal static class CoopLauncherModern
                     bool rhythmUpdate = !familyOnly && !battleOnly && localRhythmError == null && RhythmDoctorMod.Exists(rhythmExe) &&
                         (installedRhythm == "0.0.0" ||
                         (installedRhythm != "outra versão" && CoopUpdates.IsNewer(manifest.rhythmVersion, installedRhythm)));
+                    string installedStardew = StardewMod.InstalledVersion(stardewExe);
+                    bool stardewUpdate = !familyOnly && !battleOnly && stardewAdded && StardewMod.Exists(stardewExe) &&
+                        (installedStardew == "0.0.0" || CoopUpdates.IsNewer(manifest.stardewVersion, installedStardew));
                     updatesStatus.Text = installedBundledRhythm ? "Mod Rhythm Doctor instalado" :
                         localRhythmError != null ? "Mod Rhythm Doctor pendente" :
-                        appUpdate || modUpdate || battleUpdate || rhythmUpdate ? "Atualização disponível" :
+                        appUpdate || modUpdate || battleUpdate || rhythmUpdate || stardewUpdate ? "Atualização disponível" :
                         !RhythmDoctorMod.Exists(rhythmExe) ? "Rhythm Doctor: localize o jogo" : "Tudo atualizado";
                     if (appUpdate && MessageBox.Show(window, "Nova versão do Coop Launcher: " + manifest.launcherVersion + ". Atualizar agora?", "Atualização do app", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {
@@ -256,8 +282,15 @@ internal static class CoopLauncherModern
                                 CoopUpdates.UpdateRhythm(manifest, rhythmExe);
                             else RhythmDoctorMod.InstallBundled(rhythmExe);
                         });
+                    if (stardewUpdate)
+                        InstallUpdate(() =>
+                        {
+                            if (CoopUpdates.IsNewer(manifest.stardewVersion, StardewMod.Version))
+                                CoopUpdates.UpdateStardew(manifest, stardewExe);
+                            else StardewMod.InstallBundled(stardewExe);
+                        });
                     if (manual && localRhythmError != null) MessageBox.Show(window, localRhythmError, "Atualizar Rhythm Doctor", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    if (manual && !installedBundledRhythm && localRhythmError == null && !appUpdate && !modUpdate && !battleUpdate && !rhythmUpdate) MessageBox.Show(window, familyOnly && !HollowModPresent() ? "Não encontrei o mod do Hollow Knight nessa instalação. Confira o caminho do jogo e o Modding API." : "Nenhuma atualização publicada no momento.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
+                    if (manual && !installedBundledRhythm && localRhythmError == null && !appUpdate && !modUpdate && !battleUpdate && !rhythmUpdate && !stardewUpdate) MessageBox.Show(window, familyOnly && !HollowModPresent() ? "Não encontrei o mod do Hollow Knight nessa instalação. Confira o caminho do jogo e o Modding API." : "Nenhuma atualização publicada no momento.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 }));
             }
             catch (Exception ex)
@@ -268,6 +301,7 @@ internal static class CoopLauncherModern
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
+                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
                     RefreshRhythm();
                     updatesStatus.Text = installedBundledRhythm ? "Mod Rhythm Doctor instalado; servidor indisponível" : "Sem conexão com o servidor";
                     if (manual) MessageBox.Show(window, ex.Message, "Verificar atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -283,6 +317,7 @@ internal static class CoopLauncherModern
         hollowUpdateButton.IsEnabled = false;
         battleUpdateButton.IsEnabled = false;
         rhythmUpdateButton.IsEnabled = false;
+        stardewUpdateButton.IsEnabled = false;
         System.Threading.Tasks.Task.Run(() =>
         {
             try
@@ -295,6 +330,7 @@ internal static class CoopLauncherModern
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
+                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
                     Refresh();
                     MessageBox.Show(window, "Pacote instalado. Abra o jogo para usar a versão nova.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 }));
@@ -307,6 +343,7 @@ internal static class CoopLauncherModern
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
+                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
                     updatesStatus.Text = "Falha na atualização";
                     MessageBox.Show(window, ex.Message, "Atualização", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }));
@@ -546,6 +583,92 @@ internal static class CoopLauncherModern
         libraryNav.Foreground = Brush("#F1EDFA");
     }
 
+    private static string LoadStardewPath()
+    {
+        string saved = Path.Combine(ConfigDirectory(), "stardew.path");
+        try
+        {
+            if (File.Exists(saved))
+            {
+                string path = File.ReadAllText(saved).Trim();
+                if (StardewMod.Exists(path)) return path;
+            }
+        }
+        catch { }
+        return StardewMod.FindInstalledGame();
+    }
+
+    private static void ChooseStardew()
+    {
+        var dialog = new OpenFileDialog { Title = "Escolha Stardew Valley.exe", Filter = "Stardew Valley (Stardew Valley.exe)|Stardew Valley.exe|Executáveis (*.exe)|*.exe" };
+        if (dialog.ShowDialog(window) != true) return;
+        if (!StardewMod.Exists(dialog.FileName))
+        {
+            MessageBox.Show(window, "Selecione Stardew Valley.exe da pasta onde o jogo está instalado.", "Stardew Valley", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        stardewExe = dialog.FileName;
+        Directory.CreateDirectory(ConfigDirectory());
+        File.WriteAllText(Path.Combine(ConfigDirectory(), "stardew.path"), stardewExe);
+        RefreshStardew();
+    }
+
+    private static void AddStardewToLibrary()
+    {
+        if (!StardewMod.Exists(stardewExe)) ChooseStardew();
+        if (!StardewMod.Exists(stardewExe)) return;
+        Directory.CreateDirectory(ConfigDirectory());
+        File.WriteAllText(Path.Combine(ConfigDirectory(), "stardew.path"), stardewExe);
+        File.WriteAllText(Path.Combine(ConfigDirectory(), "stardew.added"), "1");
+        stardewAdded = true;
+        Refresh();
+        ShowLibrary();
+        if (StardewMod.InstalledVersion(stardewExe) == "0.0.0")
+            InstallUpdate(() => StardewMod.InstallBundled(stardewExe));
+    }
+
+    private static void RefreshStardew()
+    {
+        bool found = StardewMod.Exists(stardewExe);
+        string version = StardewMod.InstalledVersion(stardewExe);
+        stardewLibraryGame.Visibility = stardewAdded ? Visibility.Visible : Visibility.Collapsed;
+        Find<Button>("StardewAddButton").Content = stardewAdded ? "Abrir" : "＋  Adicionar e instalar pacote";
+        stardewGamePath.Text = found ? stardewExe : "Jogo ainda não localizado";
+        stardewStatus.Text = !found ? "Localize o jogo para instalar Vale em Equipe." :
+            version == "0.0.0" ? "Pacote disponível: Robin, cavalo, pausa, ferramentas e informações." :
+            "Pacote v" + version + " instalado. Abra com mod ou atualize aqui.";
+        stardewPrimaryButton.Content = version == "0.0.0" ? "↓  Instalar pacote" : "▶  Jogar com Vale em Equipe";
+        stardewPrimaryButton.IsEnabled = found;
+        stardewOriginalButton.IsEnabled = found;
+        stardewUpdateButton.IsEnabled = found;
+    }
+
+    private static void StardewPrimaryAction()
+    {
+        if (!StardewMod.Exists(stardewExe)) { ChooseStardew(); return; }
+        if (StardewMod.InstalledVersion(stardewExe) == "0.0.0")
+            InstallUpdate(() => StardewMod.InstallBundled(stardewExe));
+        else LaunchStardew(true);
+    }
+
+    private static void LaunchStardew(bool withMods)
+    {
+        try { StardewMod.Launch(stardewExe, withMods); }
+        catch (Exception ex) { MessageBox.Show(window, ex.Message, "Stardew Valley", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private static void StardewUpdateAction()
+    {
+        if (!StardewMod.Exists(stardewExe)) { ChooseStardew(); return; }
+        InstallUpdate(() =>
+        {
+            UpdateManifest manifest = CoopUpdates.FetchManifest();
+            if (CoopUpdates.IsNewer(manifest.stardewVersion, StardewMod.Version))
+                CoopUpdates.UpdateStardew(manifest, stardewExe);
+            else StardewMod.InstallBundled(stardewExe);
+        });
+    }
+
     private static void ShowLibrary()
     {
         explorePage.Visibility = Visibility.Collapsed;
@@ -574,7 +697,7 @@ internal static class CoopLauncherModern
     {
         try { state = BattleBlockMod.Check(selectedExe); }
         catch { state = ModState.Unsupported; }
-        emptyLibrary.Visibility = (added || hollowAdded) ? Visibility.Collapsed : Visibility.Visible;
+        emptyLibrary.Visibility = (added || hollowAdded || rhythmAdded || stardewAdded) ? Visibility.Collapsed : Visibility.Visible;
         libraryGame.Visibility = added ? Visibility.Visible : Visibility.Collapsed;
         addButton.Content = added ? "Abrir" : "＋  Adicionar";
         gamePath.Text = string.IsNullOrEmpty(selectedExe) ? "Executável ainda não escolhido" : selectedExe;
@@ -610,6 +733,7 @@ internal static class CoopLauncherModern
         }
         RefreshHollow();
         RefreshRhythm();
+        RefreshStardew();
     }
 
     private static string LoadRhythmPath()

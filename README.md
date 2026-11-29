@@ -1,6 +1,13 @@
 # Coop Launcher
 
-Launcher de coop local para Windows, com BattleBlock Theater, Hollow Knight Family Coop e Rhythm Doctor.
+Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor e Stardew Valley.
+
+## Versão 0.8.0
+
+- **Vale em Equipe 0.2.0** para Stardew Valley no Game Pass PC ou Steam: carona no cavalo, permissões de construção na Robin para fazendeiros convidados e seleção automática de machado ou picareta ao usar a ferramenta em árvores, galhos, pedras e recursos grandes.
+- O cartão de Stardew instala nosso mod incluído no app, além de SMAPI 4.5.2, Pause in Multiplayer Revived 1.9.1 e UI Info Suite 2 2.3.7 baixados dos lançamentos oficiais com SHA-256 verificado. Cada jogador instala o pacote no próprio PC.
+- No botão **Atualizar pacote**, o launcher usa o manifesto publicado para baixar versões novas do nosso mod. **Jogar com Vale em Equipe** abre o SMAPI; **Jogar sem mod** abre o executável original.
+- A pausa compartilhada congela o relógio durante eventos e ações que pausam no modo solo. A exibição da mesma cutscene para todos ainda não está implementada.
 
 ## Versão 0.7.6
 

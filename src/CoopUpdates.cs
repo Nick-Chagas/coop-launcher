@@ -26,11 +26,14 @@ internal sealed class UpdateManifest
     public string rhythmUrl { get; set; }
     public string rhythmSha256 { get; set; }
     public string rhythmPluginSha256 { get; set; }
+    public string stardewVersion { get; set; }
+    public string stardewUrl { get; set; }
+    public string stardewSha256 { get; set; }
 }
 
 internal static class CoopUpdates
 {
-    internal const string LauncherVersion = "0.7.6";
+    internal const string LauncherVersion = "0.8.0";
     private const string ManifestUrl = "https://nick-chagas.github.io/coop-launcher/updates-v3.json";
 
     internal static UpdateManifest FetchManifest()
@@ -160,7 +163,7 @@ internal static class CoopUpdates
         finally { File.Delete(downloaded); }
     }
 
-    private static string DownloadVerified(string url, string hash)
+    internal static string DownloadVerified(string url, string hash)
     {
         if (!ValidAsset(url, hash)) throw new InvalidDataException("Endereço ou SHA-256 inválido no manifesto.");
         string temp = Path.Combine(Path.GetTempPath(), "CoopLauncher-" + Guid.NewGuid().ToString("N") + ".download");
@@ -231,6 +234,15 @@ internal static class CoopUpdates
         string downloaded = DownloadVerified(manifest.rhythmUrl, manifest.rhythmSha256);
         try { RhythmDoctorMod.InstallPackage(exe, File.ReadAllBytes(downloaded), manifest.rhythmSha256,
             manifest.rhythmVersion, manifest.rhythmPluginSha256); }
+        finally { File.Delete(downloaded); }
+    }
+
+    internal static void UpdateStardew(UpdateManifest manifest, string exe)
+    {
+        if (!ValidAsset(manifest.stardewUrl, manifest.stardewSha256) || !IsNewer(manifest.stardewVersion, "0.0.0"))
+            throw new InvalidDataException("Pacote Stardew inválido no manifesto.");
+        string downloaded = DownloadVerified(manifest.stardewUrl, manifest.stardewSha256);
+        try { StardewMod.Install(exe, File.ReadAllBytes(downloaded)); }
         finally { File.Delete(downloaded); }
     }
 

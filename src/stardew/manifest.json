@@ -1,0 +1,9 @@
+{
+  "Name": "Vale em Equipe",
+  "Author": "Nick Chagas",
+  "Version": "0.2.0",
+  "Description": "Melhorias cooperativas para a Robin, carona no cavalo e seleção automática de ferramentas.",
+  "UniqueID": "NickChagas.CoopValley",
+  "EntryDll": "CoopValley.dll",
+  "MinimumApiVersion": "4.0.0"
+}
