@@ -62,7 +62,7 @@
               <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#ABBBC9" FontSize="12" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Coop Launcher 0.7.2" Foreground="#76889B" FontSize="11" Margin="9,0,0,0"/>
+          <TextBlock Text="Coop Launcher 0.7.4" Foreground="#76889B" FontSize="11" Margin="9,0,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -106,7 +106,7 @@
                 <TextBlock Text="PULSO EM EQUIPE · 1 A 4 JOGADORES" Foreground="#6FE4E9" FontSize="10" FontWeight="Bold"/>
                 <TextBlock Text="Rhythm Doctor" FontSize="26" FontWeight="Bold" Margin="0,7,0,0"/>
                 <TextBlock Text="Dividam os corações e joguem a mesma música." Foreground="#C2B6D4" FontSize="13" Margin="0,7,0,17" TextWrapping="Wrap"/>
-                <Button x:Name="RhythmAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar" HorizontalAlignment="Left"/>
+                <Button x:Name="RhythmAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar e instalar mod" HorizontalAlignment="Left"/>
               </StackPanel>
             </Grid>
           </Border>

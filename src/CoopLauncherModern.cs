@@ -104,7 +104,7 @@ internal static class CoopLauncherModern
         exploreNav.Click += (s, e) => ShowExplore();
         libraryNav.Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.7.2\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
+            "Coop Launcher 0.7.4\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -120,7 +120,7 @@ internal static class CoopLauncherModern
         battleUpdateButton.Click += (s, e) => CheckUpdates(true, false, true);
         Find<Button>("HollowChooseButton").Click += (s, e) => ChooseHollow();
         Find<Button>("RhythmAddButton").Click += (s, e) => AddRhythmToLibrary();
-        Find<Button>("RhythmChooseButton").Click += (s, e) => ChooseRhythm();
+        Find<Button>("RhythmChooseButton").Click += (s, e) => ChooseAndInstallRhythm();
         rhythmPrimaryButton.Click += (s, e) => RhythmPrimaryAction();
         rhythmOriginalButton.Click += (s, e) => LaunchRhythm(false);
         rhythmUpdateButton.Click += (s, e) => RhythmModAction();
@@ -634,6 +634,22 @@ internal static class CoopLauncherModern
         rhythmAdded = true;
         Refresh();
         ShowLibrary();
+        InstallBundledRhythmIfNeeded();
+    }
+
+    private static void ChooseAndInstallRhythm()
+    {
+        ChooseRhythm();
+        if (RhythmDoctorMod.Exists(rhythmExe)) InstallBundledRhythmIfNeeded();
+    }
+
+    private static void InstallBundledRhythmIfNeeded()
+    {
+        if (!RhythmDoctorMod.Exists(rhythmExe)) return;
+        string installed = RhythmDoctorMod.InstalledVersion(rhythmExe);
+        if (installed == "0.0.0" ||
+            (installed != "outra versão" && CoopUpdates.IsNewer(RhythmDoctorMod.Version, installed)))
+            InstallUpdate(() => RhythmDoctorMod.InstallBundled(rhythmExe));
     }
 
     private static void ChooseRhythm()
@@ -657,7 +673,7 @@ internal static class CoopLauncherModern
         bool found = RhythmDoctorMod.Exists(rhythmExe);
         string version = found ? RhythmDoctorMod.InstalledVersion(rhythmExe) : "0.0.0";
         rhythmLibraryGame.Visibility = Visibility.Visible;
-        Find<Button>("RhythmAddButton").Content = rhythmAdded ? "Abrir" : "＋  Adicionar";
+        Find<Button>("RhythmAddButton").Content = rhythmAdded ? "Abrir" : "＋  Adicionar e instalar mod";
         rhythmGamePath.Text = found ? rhythmExe : "Jogo ainda não localizado";
         bool latest = version != "0.0.0" && version != "outra versão" &&
             !CoopUpdates.IsNewer(RhythmDoctorMod.Version, version);

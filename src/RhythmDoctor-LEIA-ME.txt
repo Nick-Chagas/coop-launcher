@@ -5,18 +5,21 @@ ou 4 jogadores. No teclado, o padrão é D, F, J e K, uma tecla por pessoa.
 Também aceita botões de controles conectados.
 Na aba CORAÇÕES do menu do jogo, cada pessoa escolhe o coração de cima ou de
 baixo. Com 4 pessoas ficam 2 em cada; com 3, uma dupla e uma pessoa. Cada
-coração recebe os comandos do seu grupo; quem divide um coração precisa
-apertar junto perto do pulso. Em músicas com apenas um coração, todos jogam
-juntos nesse coração.
+coração recebe os comandos do seu grupo. Quando há duas linhas ativas no
+mesmo coração, cada pessoa assume uma linha. Com apenas uma linha, os dois
+precisam apertar juntos. Em músicas com apenas um coração, todos jogam juntos.
 
 F6: abre o menu para conectar cada tecla ou controle, testar as entradas,
 escolher o coração e o retrato de cada jogador entre personagens do jogo.
 F8: alterna entre 1, 2, 3 e 4 pessoas (o padrão é 4).
 F7: liga ou desliga o mod. Desligado, o jogo usa os controles originais.
 
-Durante a música, cada jogador mostra discretamente ACERTOU ou ERROU por um
-instante ao lado do seu nome. Enquanto o menu F6 estiver aberto, as teclas
-e controles usados para configurar não devem acionar o menu ou a música do jogo.
+Durante a música, números pequenos mostram quem controla cada coração.
+O aviso ERROU aparece só após uma falha. Menus e cutscenes conservam os
+comandos normais do jogo; o botão de pulso do controle também confirma ou
+segura para pular uma cutscene. Edega e Cole (DJ) estão na seleção de retratos.
+Enquanto o menu F6 estiver aberto, as entradas de configuração não acionam
+o jogo.
 
 Para instalar em outro PC:
 1. Extraia esta pasta inteira.
@@ -25,12 +28,11 @@ Para instalar em outro PC:
 4. Se o jogo não estiver em C:\Games\Rhythm Doctor, escolha o executável
    quando solicitado.
 
-Testado com a instalação local Rhythm Doctor 1.0.0 / Unity 2022.3 e
-BepInEx 5.4.23.6. Outros builds podem exigir atualização.
+Carregamento verificado com Rhythm Doctor 1.0.0 / Unity 2022.3 e
+BepInEx 5.4.23.6.
 
-O mod não cria personagens extras nas cenas: os comandos de 1 a 4 pessoas
-alimentam a mesma partida de Rhythm Doctor. Os retratos escolhidos aparecem
-no painel de cada jogador durante a música.
+Os retratos escolhidos são indicadores dos jogadores; o mod não altera os
+personagens das cenas do jogo.
 
 O pacote inclui BepInEx 5.4.23.6. A licença está em
 Arquivos\LICENSE-BepInEx.txt; código fonte em github.com/BepInEx/BepInEx.

@@ -10,10 +10,10 @@ using Microsoft.Win32;
 
 internal static class RhythmDoctorMod
 {
-    internal const string Version = "0.5.0";
-    private const string BundleHash = "187E32108022166A95F009A93E92F7FCBCA75E1953458EA2B2910095791345A6";
-    private const string PluginHash = "1F84B0FD8F3EE930EAB5A8AC27FAF960657E137E2AAA1A75F48BDA20384BAD29";
-    private const string PreviousPluginHash = "BD695AE2DA358FD14D0A9C981EF47F95632D48D144E57CAC139896B1828651C4";
+    internal const string Version = "0.6.0";
+    private const string BundleHash = "C6B90F13BB25B3BF7AC3823AF17A33397E12E0AA3A55D0DE126EAAB4A499FEB4";
+    private const string PluginHash = "90551A13BCE6739A33E3BC264CE8348BDAA27AF8D3CCF3FAF7332F039F6BDDF0";
+    private const string PreviousPluginHash = "1F84B0FD8F3EE930EAB5A8AC27FAF960657E137E2AAA1A75F48BDA20384BAD29";
     private static readonly string[] DefaultKeys = { "D", "F", "J", "K" };
 
     internal static bool Exists(string exe)
@@ -91,7 +91,8 @@ internal static class RhythmDoctorMod
         if (!File.Exists(plugin)) return "0.0.0";
         string hash = Hash(File.ReadAllBytes(plugin));
         if (hash == PluginHash) return Version;
-        if (hash == PreviousPluginHash) return "0.4.0";
+        if (hash == PreviousPluginHash) return "0.5.0";
+        if (hash == "BD695AE2DA358FD14D0A9C981EF47F95632D48D144E57CAC139896B1828651C4") return "0.4.0";
         if (hash == "7AC4CDC9572804D42FBFCFA69A27A9D7E3C8E4721E5561142CC558C01820E437") return "0.3.0";
         if (hash == "57B27820F2F6579729F19387FF7F107FD44D7D81F49DB87C9212FD509EE441D7") return "0.2.0";
         string marker = Path.Combine(Root(exe), "BepInEx", "plugins", "CoopPulse", "version.txt");
