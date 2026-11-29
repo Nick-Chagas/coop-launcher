@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using HarmonyLib;
@@ -7,7 +8,7 @@ using UnityEngine;
 
 namespace CoopLauncher.RhythmDoctor
 {
-    [BepInPlugin("nickchagas.cooplauncher.rhythmdoctor", "Coop Pulse", "0.6.0")]
+    [BepInPlugin("nickchagas.cooplauncher.rhythmdoctor", "Coop Pulse", "0.6.1")]
     public sealed class CoopPulse : BaseUnityPlugin
     {
         private static CoopPulse instance;
@@ -20,15 +21,18 @@ namespace CoopLauncher.RhythmDoctor
         private readonly ConfigEntry<int>[] buttons = new ConfigEntry<int>[4];
         private readonly ConfigEntry<int>[] characters = new ConfigEntry<int>[4];
         private readonly ConfigEntry<int>[] hearts = new ConfigEntry<int>[4];
+        private readonly ConfigEntry<string>[] playerNames = new ConfigEntry<string>[4];
         private readonly string[] characterNames = { "IAN", "NICOLE", "PAIGE", "SAMURAI",
             "MINEIRO", "ATLETA", "BARISTA", "POLITICO", "EDEGA", "COLE (DJ)" };
-        private readonly string[] characterTextures = { "RWL_icon_Ian", "RWL_icon_Nicole_1",
-            "RWL_icon_Paige", "RWL_icon_Samurai", "RWL_icon_Miner", "RWL_icon_Athlete",
-            "RWL_icon_SmokinBarista", "RWL_icon_Politician", "RWL_icon_Edega", "RWL_icon_ColeSynth" };
+        private readonly string[] characterTextures = { "Character_Icon1", "Character_Icon2",
+            "Character_Icon3", "Character_Icon4", "Character_Icon5", "Character_Icon6",
+            "Character_Icon7", "Character_Icon8", "Character_Icon9", "Character_Icon7" };
         private Texture2D[] portraits;
         private bool portraitsLoaded;
         private readonly int[] misses = new int[4];
         private readonly float[] feedbackUntil = new float[4];
+        private readonly bool[] inputHandled = new bool[4];
+        private readonly int[] splitOrdinal = new int[4];
         private readonly float[] inputFlashUntil = new float[4];
         private sealed class LaneState
         {
@@ -63,6 +67,7 @@ namespace CoopLauncher.RhythmDoctor
         private GUIStyle rowStyle;
         private GUIStyle smallStyle;
         private GUIStyle buttonStyle;
+        private GUIStyle nameStyle;
         private bool loggedGui;
         private bool loggedGame;
         private bool loggedInput;
@@ -83,6 +88,7 @@ namespace CoopLauncher.RhythmDoctor
                 buttons[i] = Config.Bind("Jogador " + n, "Botao", 0, "Botão de pulso no controle.");
                 characters[i] = Config.Bind("Jogador " + n, "Personagem", i, "Personagem exibido no painel do mod.");
                 hearts[i] = Config.Bind("Jogador " + n, "Coracao", i < 2 ? 0 : 1, "0 = coração de cima; 1 = coração de baixo.");
+                playerNames[i] = Config.Bind("Jogador " + n, "Nome", "", "Nome curto exibido durante o jogo.");
             }
             BalanceHearts(-1);
             harmony = new Harmony("nickchagas.cooplauncher.rhythmdoctor");
@@ -106,6 +112,14 @@ namespace CoopLauncher.RhythmDoctor
                 if (!instance.loggedInput) { instance.Logger.LogInfo("Hook de entrada ativo"); instance.loggedInput = true; }
                 instance.ProcessInput();
             }
+        }
+
+        [HarmonyPatch(typeof(Rankscreen), "Update")]
+        [HarmonyPrefix]
+        private static void BeforeRankScreenUpdate()
+        {
+            if (!System.Object.ReferenceEquals(instance, null) && instance.coopEnabled.Value &&
+                !instance.menuOpen) instance.ForwardMenuConfirm();
         }
 
         [HarmonyPatch(typeof(scrPlayerbox), "SpaceBarEvent")]
@@ -189,6 +203,8 @@ namespace CoopLauncher.RhythmDoctor
             lastFrame = Time.frameCount;
             routeRows = false;
             routedRows.Clear();
+            Array.Clear(inputHandled, 0, inputHandled.Length);
+            Array.Clear(splitOrdinal, 0, splitOrdinal.Length);
             if (Input.GetKeyDown(KeyCode.F6))
             {
                 menuOpen = !menuOpen;
@@ -228,7 +244,9 @@ namespace CoopLauncher.RhythmDoctor
             lastMenuX = lastMenuY = 0;
             if (game.gameState == GameState.CutsceneSkippable)
                 ForwardCutsceneSkip();
-            if (!game.started || game.currentLevel == null || game.paused || game.ignoreInput ||
+            if (game.gameState == GameState.RankShown || game.failedLevel)
+                ForwardMenuConfirm();
+            if (!game.started || game.currentLevel == null || game.paused || game.ignoreInput || game.failedLevel ||
                 (game.gameState != GameState.Handmode && game.gameState != GameState.HandmodePreCutscene))
             {
                 ResetTarget(false);
@@ -266,7 +284,10 @@ namespace CoopLauncher.RhythmDoctor
                     {
                         ResetLane(lanes[heart], false);
                         for (int j = 0; j < 2; j++)
+                        {
+                            splitOrdinal[slots[j]] = j + 1;
                             ProcessLane(game, now, splitLanes[slots[j]], heart, false, rows[j], slots[j]);
+                        }
                     }
                     else
                     {
@@ -281,6 +302,8 @@ namespace CoopLauncher.RhythmDoctor
             RDInput.anyPlayerPress = RDInput.p1Press || RDInput.p2Press;
             RDInput.anyPlayerIsPressed = RDInput.p1IsPressed || RDInput.p2IsPressed;
             RDInput.anyPlayerRelease = RDInput.p1Release || RDInput.p2Release;
+            for (int i = 0; i < Players; i++)
+                if (GetDown(i) && !inputHandled[i]) MarkMiss(i);
         }
 
         private List<int> ActiveRows(scnGame game, double now, int heart)
@@ -360,7 +383,7 @@ namespace CoopLauncher.RhythmDoctor
         private void ForwardMenuConfirm()
         {
             for (int i = 0; i < Players; i++)
-                if (pads[i].Value > 0 && GetDown(i))
+                if (pads[i].Value > 0 && (GetDown(i) || ControllerADown(pads[i].Value)))
                 {
                     RDInput.p1Press = true;
                     RDInput.p1IsPressed = true;
@@ -368,6 +391,12 @@ namespace CoopLauncher.RhythmDoctor
                     RDInput.anyPlayerIsPressed = true;
                     return;
                 }
+        }
+
+        private bool ControllerADown(int pad)
+        {
+            if (pad < 1 || pad > 8) return false;
+            return Input.GetKeyDown((KeyCode)((int)KeyCode.Joystick1Button0 + (pad - 1) * 20));
         }
 
         private void ForwardMenuNavigation()
@@ -450,13 +479,14 @@ namespace CoopLauncher.RhythmDoctor
                 groupCount++;
                 if (GetDown(i))
                 {
+                    inputHandled[i] = true;
                     bool good = Math.Abs(now - state.TargetTime) <= margin && !state.Pressed[i];
                     if (good)
                     {
                         state.Pressed[i] = true;
                         state.PressTimes[i] = now;
                     }
-                    else feedbackUntil[i] = Time.unscaledTime + 0.8f;
+                    else MarkMiss(i);
                 }
                 if (!state.Pressed[i]) all = false;
                 else
@@ -529,9 +559,14 @@ namespace CoopLauncher.RhythmDoctor
             for (int i = 0; i < Players; i++)
                 if ((lane == -1 || Heart(i) == lane) && (assignedSlot < 0 || assignedSlot == i) && !state.Pressed[i])
                 {
-                    misses[i]++;
-                    feedbackUntil[i] = Time.unscaledTime + 0.8f;
+                    MarkMiss(i);
                 }
+        }
+
+        private void MarkMiss(int slot)
+        {
+            misses[slot]++;
+            feedbackUntil[slot] = Time.unscaledTime + 1.1f;
         }
 
         private void ClearConsumed()
@@ -718,6 +753,18 @@ namespace CoopLauncher.RhythmDoctor
             buttonStyle.normal.textColor = Color.white;
             buttonStyle.hover.textColor = Color.white;
             buttonStyle.active.textColor = Color.white;
+            nameStyle = new GUIStyle(GUI.skin.textField) { fontSize = 16, alignment = TextAnchor.MiddleLeft };
+            nameStyle.normal.background = null;
+            nameStyle.focused.background = null;
+            nameStyle.normal.textColor = Color.white;
+            nameStyle.focused.textColor = Color.white;
+            nameStyle.padding = new RectOffset(8, 6, 2, 2);
+        }
+
+        private string PlayerName(int slot)
+        {
+            string value = playerNames[slot].Value == null ? "" : playerNames[slot].Value.Trim();
+            return value.Length == 0 ? "J" + (slot + 1) : value;
         }
 
         private int CharacterIndex(int slot)
@@ -732,18 +779,20 @@ namespace CoopLauncher.RhythmDoctor
             portraitsLoaded = true;
             portraits = new Texture2D[characterNames.Length];
             for (int i = 0; i < portraits.Length; i++)
-                portraits[i] = Resources.Load<Texture2D>(characterTextures[i]);
-            Texture2D[] loaded = Resources.FindObjectsOfTypeAll<Texture2D>();
-            for (int i = 0; i < portraits.Length; i++)
-                if (portraits[i] == null)
-                    foreach (Texture2D texture in loaded)
-                        if (texture != null && (texture.name == characterTextures[i] ||
-                            (i == 8 && texture.name == "Edega") ||
-                            (i == 9 && texture.name == "ColeSynth")))
-                        {
-                            portraits[i] = texture;
-                            break;
-                        }
+            {
+                string name = "CoopLauncher.RhythmDoctor." + characterTextures[i] + ".png";
+                using (Stream stream = typeof(CoopPulse).Assembly.GetManifestResourceStream(name))
+                {
+                    if (stream == null) continue;
+                    using (var memory = new MemoryStream())
+                    {
+                        stream.CopyTo(memory);
+                        Texture2D texture = new Texture2D(2, 2);
+                        texture.filterMode = FilterMode.Point;
+                        if (ImageConversion.LoadImage(texture, memory.ToArray())) portraits[i] = texture;
+                    }
+                }
+            }
             int found = 0;
             foreach (Texture2D portrait in portraits) if (portrait != null) found++;
             Logger.LogInfo("Retratos do jogo disponíveis: " + found + "/" + portraits.Length);
@@ -755,7 +804,7 @@ namespace CoopLauncher.RhythmDoctor
             Texture2D portrait = portraits[CharacterIndex(slot)];
             Fill(rect, new Color32(23, 42, 68, 255));
             if (portrait != null)
-                GUI.DrawTexture(rect, portrait, ScaleMode.ScaleToFit, true);
+                GUI.DrawTextureWithTexCoords(rect, portrait, new Rect(0.25f, 0.25f, 0.5f, 0.5f));
             else
                 Text(rect, characterNames[CharacterIndex(slot)].Substring(0, 1), rowStyle, colors[slot]);
         }
@@ -786,30 +835,53 @@ namespace CoopLauncher.RhythmDoctor
         private void DrawHud()
         {
             scnGame game = scnGame.instance;
-            if (game == null || !game.started || game.paused ||
+            if (game == null || !game.started || game.paused || game.failedLevel ||
                 (game.gameState != GameState.Handmode && game.gameState != GameState.HandmodePreCutscene)) return;
-            for (int heart = 0; heart < 2; heart++)
+            int groups = dualHeartLevel ? 2 : 1;
+            float width = 108f + Players * 103f;
+            float height = 19f + groups * 33f;
+            Fill(new Rect(14f, 14f, width, height), new Color(0.035f, 0.07f, 0.15f, 0.78f));
+            Text(new Rect(23f, 15f, width - 15f, 19f), "QUEM APERTA", smallStyle,
+                new Color32(192, 231, 241, 255));
+            for (int heart = 0; heart < groups; heart++)
             {
-                var mark = heart == 0 ? game.p1Mark : game.p2Mark;
-                Vector2 point = mark == null ? new Vector2(Screen.width * 0.5f, Screen.height * (heart == 0 ? 0.35f : 0.65f)) :
-                    RectTransformUtility.WorldToScreenPoint(null, mark.position);
-                float x = Mathf.Clamp(point.x - 55f, 10f, Screen.width - 120f);
-                float y = Mathf.Clamp(Screen.height - point.y - 50f, 10f, Screen.height - 42f);
+                float y = 37f + heart * 33f;
+                Text(new Rect(23f, y, 83f, 28f), dualHeartLevel ?
+                    (heart == 0 ? "CIMA" : "BAIXO") : "TODOS", smallStyle, Color.white);
                 int position = 0;
                 for (int i = 0; i < Players; i++)
                 {
                     if (dualHeartLevel && Heart(i) != heart) continue;
-                    if (!dualHeartLevel && heart == 1) continue;
-                    float px = x + position * 51f;
-                    Fill(new Rect(px, y, 45f, 34f), new Color(0.07f, 0.12f, 0.23f, 0.82f));
-                    Fill(new Rect(px, y, 4f, 34f), colors[i]);
-                    Text(new Rect(px + 11f, y + 2f, 30f, 29f), (i + 1).ToString(), rowStyle, colors[i]);
-                    if (feedbackUntil[i] > Time.unscaledTime)
-                        Text(new Rect(px - 5f, y + 35f, 62f, 22f), "ERROU", smallStyle,
-                            new Color32(255, 113, 143, 255));
+                    LaneState state = splitOrdinal[i] > 0 ? splitLanes[i] :
+                        dualHeartLevel ? lanes[heart] : sharedLane;
+                    if (dualHeartLevel && sharedLane.Target != null) state = sharedLane;
+                    bool active = state.Target != null;
+                    bool pending = active && !state.Pressed[i];
+                    float px = 106f + position * 103f;
+                    Fill(new Rect(px, y, 98f, 27f), pending ?
+                        new Color(0.13f, 0.23f, 0.33f, 0.98f) :
+                        new Color(0.10f, 0.15f, 0.23f, 0.75f));
+                    Fill(new Rect(px, y, 4f, 27f), pending ? colors[i] :
+                        new Color(colors[i].r, colors[i].g, colors[i].b, 0.45f));
+                    string name = PlayerName(i).ToUpperInvariant();
+                    if (name.Length > 8) name = name.Substring(0, 8);
+                    string label = (i + 1) + (splitOrdinal[i] > 0 ? ":" + splitOrdinal[i] : "") +
+                        (name == "J" + (i + 1) ? "" : " " + name);
+                    Text(new Rect(px + 9f, y, 88f, 27f), label, smallStyle,
+                        pending ? Color.white : new Color32(169, 190, 205, 255));
                     position++;
                 }
             }
+            int notice = 0;
+            for (int i = 0; i < Players; i++)
+                if (feedbackUntil[i] > Time.unscaledTime)
+                {
+                    float y = 19f + height + notice * 25f;
+                    Fill(new Rect(14f, y, 172f, 23f), new Color(0.25f, 0.07f, 0.17f, 0.88f));
+                    Text(new Rect(21f, y, 163f, 23f), PlayerName(i).ToUpperInvariant() + " ERROU", smallStyle,
+                        new Color32(255, 158, 184, 255));
+                    notice++;
+                }
         }
 
         private string ShortBinding(int i)
@@ -899,11 +971,23 @@ namespace CoopLauncher.RhythmDoctor
                 Color tone = i < Players ? colors[i] : new Color32(95, 103, 129, 255);
                 Fill(new Rect(28, y, 844, 78), new Color32(30, 38, 71, 255));
                 Fill(new Rect(28, y, 7, 78), tone);
-                Text(new Rect(48, y + 22, 135, 28), "J" + (i + 1), rowStyle, tone);
+                string displayName = PlayerName(i);
+                if (displayName.Length > 10) displayName = displayName.Substring(0, 10);
+                Text(new Rect(48, y + 22, 135, 28), "J" + (i + 1) +
+                    (displayName == "J" + (i + 1) ? "" : " " + displayName), rowStyle, tone);
                 if (menuTab == 2)
                 {
                     DrawPortrait(new Rect(192, y + 7, 75, 64), i);
-                    Text(new Rect(280, y + 9, 325, 29), characterNames[CharacterIndex(i)], rowStyle, Color.white);
+                    Text(new Rect(280, y + 6, 325, 27), characterNames[CharacterIndex(i)], rowStyle, Color.white);
+                    Fill(new Rect(280, y + 37, 344, 28), new Color32(18, 31, 59, 255));
+                    if (String.IsNullOrWhiteSpace(playerNames[i].Value) &&
+                        GUI.GetNameOfFocusedControl() != "nome-j" + i)
+                        Text(new Rect(289, y + 39, 330, 25), "NOME DO JOGADOR", smallStyle, muted);
+                    GUI.SetNextControlName("nome-j" + i);
+                    string typedName = GUI.TextField(new Rect(281, y + 37, 342, 28),
+                        playerNames[i].Value ?? "", 16, nameStyle);
+                    typedName = typedName.Replace("\n", "").Replace("\r", "");
+                    if (typedName != playerNames[i].Value) playerNames[i].Value = typedName;
                     if (Button(new Rect(650, y + 17, 85, 43), "<", new Color32(60, 76, 112, 255)))
                     {
                         characters[i].Value = (CharacterIndex(i) + characterNames.Length - 1) % characterNames.Length;

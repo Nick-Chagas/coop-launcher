@@ -2,9 +2,9 @@
 
 Launcher de coop local para Windows, com BattleBlock Theater, Hollow Knight Family Coop e Rhythm Doctor.
 
-## Versão 0.7.4
+## Versão 0.7.5
 
-- Pulso em Equipe 0.6.0: menus e cutscenes usam as entradas normais do jogo; botões dos controles configurados também confirmam e seguram o skip. Os números dos jogadores aparecem junto aos corações, e o aviso só aparece quando alguém erra.
+- Pulso em Equipe 0.6.1: nomes personalizados e retratos no menu F6; faixa discreta indica os jogadores de cada coração e destaca quem precisa apertar. O aviso mostra apenas quem errou. O botão A confirma a tela de game over.
 - Quando duas linhas do mesmo coração estão ativas, os dois jogadores desse coração recebem linhas separadas. Em músicas de um coração, o pulso coletivo continua exigindo todos os jogadores.
 - O menu F6 tem menos textos, mostra os controles atribuídos sem o falso aviso de desconexão e oferece Edega e Cole (DJ).
 
@@ -14,7 +14,7 @@ Launcher de coop local para Windows, com BattleBlock Theater, Hollow Knight Fami
 - Corrige a atualização de Rhythm Doctor em novas instalações: o cartão fica visível, o jogo é localizado nas bibliotecas da Steam e em pastas comuns, e o pacote incluído é instalado ao abrir o launcher atualizado quando o jogo está presente.
 - O botão geral de atualização também instala o mod ausente. Se o jogo estiver em uma pasta diferente, use **Localizar jogo** no cartão de Rhythm Doctor.
 
-- Rhythm Doctor: o app inclui o mod Pulso em Equipe 0.6.0 e permite instalar, atualizar, jogar com mod ou abrir o jogo original.
+- Rhythm Doctor: o app inclui o mod Pulso em Equipe 0.6.1 e permite instalar, atualizar, jogar com mod ou abrir o jogo original.
 - O cartão do jogo mostra a arte oficial. Durante as músicas, um aviso discreto identifica quem acertou ou errou; o menu F6 bloqueia as ações do jogo enquanto os controles são configurados.
 - No jogo, F6 abre as configurações de 1 a 4 jogadores, controles, personagens e escolha entre o coração de cima e o de baixo. Com 3 jogadores a divisão é 2+1; com 4, 2+2. Os jogadores no mesmo coração precisam acertar o pulso juntos.
 - Os retratos são carregados dos arquivos do jogo instalado, sem redistribuir as imagens do jogo neste repositório.
@@ -31,7 +31,7 @@ Launcher de coop local para Windows, com BattleBlock Theater, Hollow Knight Fami
 
 [Baixar o Coop Launcher](https://nick-chagas.github.io/coop-launcher/). Cada pessoa precisa ter o próprio jogo instalado. Este repositório não distribui o executável do jogo.
 
-O mod de Rhythm Doctor também pode ser [baixado separadamente com instalador](https://nick-chagas.github.io/coop-launcher/downloads/Pulso-em-Equipe-Rhythm-Doctor-0.6.0.zip). Extraia o ZIP, feche o jogo e execute `Instalar.bat`; o instalador pede `Rhythm Doctor.exe` quando necessário. SHA-256: `753F7ECE9BEEA4A15E8B20AAA3A863A77C552A649E412C4D1C2D305448702550`.
+O mod de Rhythm Doctor também pode ser [baixado separadamente com instalador](https://nick-chagas.github.io/coop-launcher/downloads/Pulso-em-Equipe-Rhythm-Doctor-0.6.1.zip). Extraia o ZIP, feche o jogo e execute `Instalar.bat`; o instalador pede `Rhythm Doctor.exe` quando necessário. SHA-256: `6A71D4453FF1A280E7535F68A6F150923C1410D62CA1C684FCDAF46076E908BA`.
 
 ## Publicar atualizações
 
