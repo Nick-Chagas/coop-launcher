@@ -118,7 +118,7 @@ internal static class CoopLauncherModern
         exploreNav.Click += (s, e) => ShowExplore();
         libraryNav.Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.8.1\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
+            "Coop Launcher 0.8.2\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -173,12 +173,18 @@ internal static class CoopLauncherModern
         var battleblock = Artwork("BattleBlock-cover.jpg");
         Find<Image>("ExploreCover").Source = battleblock;
         Find<Image>("LibraryCover").Source = battleblock;
+        Find<Image>("GalleryBattleCover").Source = Artwork("BattleBlock-portrait.jpg");
         var hollow = Artwork("HollowKnight-header.jpg");
         Find<Image>("ExploreHollowHero").Source = hollow;
         Find<Image>("HollowLibraryCover").Source = hollow;
+        Find<Image>("GalleryHollowCover").Source = Artwork("HollowKnight-portrait.jpg");
         var rhythm = Artwork("RhythmDoctor-header.jpg");
         Find<Image>("ExploreRhythmCover").Source = rhythm;
         Find<Image>("RhythmLibraryCover").Source = rhythm;
+        Find<Image>("GalleryRhythmCover").Source = Artwork("RhythmDoctor-portrait.jpg");
+        Find<Image>("ExploreStardewHero").Source = Artwork("Stardew-hero.jpg");
+        Find<Image>("StardewLibraryCover").Source = Artwork("Stardew-hero.jpg");
+        Find<Image>("GalleryStardewCover").Source = Artwork("Stardew-portrait.jpg");
     }
 
     private static BitmapImage Artwork(string resource)
@@ -577,8 +583,8 @@ internal static class CoopLauncherModern
         explorePage.Visibility = Visibility.Visible;
         libraryPage.Visibility = Visibility.Collapsed;
         explorePage.ScrollToTop();
-        exploreNav.Background = Brush("#243B49");
-        exploreNav.Foreground = Brush("#A5EFF5");
+        exploreNav.Background = Brush("#34422E");
+        exploreNav.Foreground = Brush("#C9F06E");
         libraryNav.Background = Brushes.Transparent;
         libraryNav.Foreground = Brush("#F1EDFA");
     }
@@ -674,8 +680,8 @@ internal static class CoopLauncherModern
         explorePage.Visibility = Visibility.Collapsed;
         libraryPage.Visibility = Visibility.Visible;
         libraryPage.ScrollToTop();
-        libraryNav.Background = Brush("#243B49");
-        libraryNav.Foreground = Brush("#A5EFF5");
+        libraryNav.Background = Brush("#34422E");
+        libraryNav.Foreground = Brush("#C9F06E");
         exploreNav.Background = Brushes.Transparent;
         exploreNav.Foreground = Brush("#F1EDFA");
     }
@@ -699,6 +705,9 @@ internal static class CoopLauncherModern
         catch { state = ModState.Unsupported; }
         emptyLibrary.Visibility = (added || hollowAdded || rhythmAdded || stardewAdded) ? Visibility.Collapsed : Visibility.Visible;
         libraryGame.Visibility = added ? Visibility.Visible : Visibility.Collapsed;
+        Find<FrameworkElement>("GalleryBattle").Visibility = added ? Visibility.Visible : Visibility.Collapsed;
+        Find<FrameworkElement>("GalleryHollow").Visibility = hollowAdded ? Visibility.Visible : Visibility.Collapsed;
+        Find<FrameworkElement>("GalleryStardew").Visibility = stardewAdded ? Visibility.Visible : Visibility.Collapsed;
         addButton.Content = added ? "Abrir" : "＋  Adicionar";
         gamePath.Text = string.IsNullOrEmpty(selectedExe) ? "Executável ainda não escolhido" : selectedExe;
         battleModVersion.Text = state == ModState.Installed ? "Mod v" + CoopUpdates.BattleVersion() + " ativo" : "Campanha coop local";

@@ -2,6 +2,10 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor e Stardew Valley.
 
+## Versão 0.8.2
+
+- **Versão 0.8.2:** Explorar ganhou destaque ilustrado de Stardew Valley e a Biblioteca mostra capas em grade, com os mesmos controles de cada jogo abaixo.
+
 ## Versão 0.8.1
 
 - **Versão 0.8.1:** Vale em Equipe 0.3.0 adiciona **Reiniciar dia** na aba Sair para o anfitrião, com confirmação e recarga do último save; os convidados entram novamente. A pausa agora congela apenas o relógio: inventário requer que todos abram o menu, enquanto comida, transições, ônibus, elevador, escadas e cutscenes param o tempo quando qualquer jogador está nessas ações. O UI Info Suite 2 aceita clique do analógico direito para ver um alcance e gatilho esquerdo + clique do analógico direito para ver todos.

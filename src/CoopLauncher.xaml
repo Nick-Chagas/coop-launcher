@@ -1,11 +1,11 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Coop Launcher" Width="1180" Height="760" MinWidth="960" MinHeight="640"
-        WindowStartupLocation="CenterScreen" Background="#0B1018" FontFamily="Segoe UI"
+        Title="Coop Launcher" Width="1280" Height="800" MinWidth="960" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Background="#101014" FontFamily="Segoe UI"
         Foreground="#F6F8FC" SnapsToDevicePixels="True">
   <Window.Resources>
     <Style x:Key="SoftButton" TargetType="Button">
-      <Setter Property="Foreground" Value="#E5EBF4"/><Setter Property="Background" Value="#293342"/>
+      <Setter Property="Foreground" Value="#F1F0F2"/><Setter Property="Background" Value="#33333A"/>
       <Setter Property="BorderThickness" Value="0"/><Setter Property="FontSize" Value="13"/>
       <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Padding" Value="18,11"/>
@@ -20,12 +20,12 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
-      <Setter Property="Background" Value="#76D9E5"/><Setter Property="Foreground" Value="#09202A"/>
+      <Setter Property="Background" Value="#A9D144"/><Setter Property="Foreground" Value="#17210A"/>
       <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="23,13"/>
     </Style>
     <Style x:Key="ModeButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
-      <Setter Property="Foreground" Value="#F6F8FC"/><Setter Property="Background" Value="#34465C"/>
-      <Setter Property="BorderBrush" Value="#65819C"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="#F6F8FC"/><Setter Property="Background" Value="#393940"/>
+      <Setter Property="BorderBrush" Value="#76767B"/><Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Padding" Value="18,13"/><Setter Property="FontSize" Value="14"/>
     </Style>
     <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
@@ -33,36 +33,36 @@
       <Setter Property="Padding" Value="16,12"/><Setter Property="Margin" Value="0,3,0,0"/>
     </Style>
     <LinearGradientBrush x:Key="HeroShade" StartPoint="0,0.5" EndPoint="1,0.5">
-      <GradientStop Color="#F20B1018" Offset="0"/><GradientStop Color="#D50B1018" Offset="0.38"/>
-      <GradientStop Color="#300B1018" Offset="0.78"/><GradientStop Color="#000B1018" Offset="1"/>
+      <GradientStop Color="#F5101014" Offset="0"/><GradientStop Color="#C8101014" Offset="0.38"/>
+      <GradientStop Color="#30101014" Offset="0.78"/><GradientStop Color="#00101014" Offset="1"/>
     </LinearGradientBrush>
   </Window.Resources>
   <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="224"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-    <Border Grid.Column="0" Background="#111924" BorderBrush="#263241" BorderThickness="0,0,1,0">
+    <Border Grid.Column="0" Background="#1C1C20" BorderBrush="#34343A" BorderThickness="0,0,1,0">
       <DockPanel Margin="16,26,16,20" LastChildFill="False">
         <StackPanel DockPanel.Dock="Top">
           <StackPanel Orientation="Horizontal" Margin="8,0,0,37">
-            <Border Width="43" Height="43" CornerRadius="12" Background="#76D9E5">
+            <Border Width="43" Height="43" CornerRadius="12" Background="#A9D144">
               <TextBlock Text="∞" Foreground="#0D2630" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-6,0,0"/>
             </Border>
             <StackPanel Margin="11,1,0,0"><TextBlock Text="COOP" FontSize="17" FontWeight="Bold"/><TextBlock Text="LAUNCHER" FontSize="10" FontWeight="SemiBold" Foreground="#8CA1B2" Margin="1,-1,0,0"/></StackPanel>
           </StackPanel>
-          <TextBlock Text="BIBLIOTECA" Foreground="#77899E" FontSize="10" FontWeight="Bold" Margin="16,0,0,9"/>
-          <Button x:Name="ExploreNav" Style="{StaticResource NavButton}" Content="⌕    Descobrir jogos"/>
-          <Button x:Name="LibraryNav" Style="{StaticResource NavButton}" Content="▦    Meus jogos"/>
-          <TextBlock Text="APLICATIVO" Foreground="#77899E" FontSize="10" FontWeight="Bold" Margin="16,25,0,9"/>
+          <TextBlock Text="JOGOS" Foreground="#8D8D93" FontSize="10" FontWeight="Bold" Margin="16,0,0,9"/>
+          <Button x:Name="ExploreNav" Style="{StaticResource NavButton}" Content="⌕    Explorar"/>
+          <Button x:Name="LibraryNav" Style="{StaticResource NavButton}" Content="▦    Biblioteca"/>
+          <TextBlock Text="APLICATIVO" Foreground="#8D8D93" FontSize="10" FontWeight="Bold" Margin="16,25,0,9"/>
           <Button x:Name="UpdatesButton" Style="{StaticResource NavButton}" Content="↻    Atualizações"/>
           <Button x:Name="AboutNav" Style="{StaticResource NavButton}" Content="ⓘ    Sobre"/>
-          <TextBlock x:Name="UpdatesStatus" Foreground="#76D9E5" FontSize="11" TextWrapping="Wrap" Margin="16,12,7,0"/>
+          <TextBlock x:Name="UpdatesStatus" Foreground="#A9D144" FontSize="11" TextWrapping="Wrap" Margin="16,12,7,0"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
-          <Border Background="#1B2A35" CornerRadius="12" Padding="14" Margin="0,0,0,17">
-            <StackPanel><TextBlock Text="PRONTO PARA JOGAR" Foreground="#76D9E5" FontSize="10" FontWeight="Bold"/>
-              <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#ABBBC9" FontSize="12" Margin="0,7,0,0"/>
+          <Border Background="#29292F" CornerRadius="12" Padding="14" Margin="0,0,0,17">
+            <StackPanel><TextBlock Text="PRONTO PARA JOGAR" Foreground="#A9D144" FontSize="10" FontWeight="Bold"/>
+              <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#BDBDC4" FontSize="12" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Coop Launcher 0.8.1" Foreground="#76889B" FontSize="11" Margin="9,0,0,0"/>
+          <TextBlock Text="Coop Launcher 0.8.2" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -70,27 +70,41 @@
     <Grid Grid.Column="1">
       <ScrollViewer x:Name="ExplorePage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="32,28,32,32">
-          <TextBlock Text="DESCUBRA" Foreground="#76D9E5" FontSize="11" FontWeight="Bold"/>
-          <TextBlock Text="Escolha seu jogo" FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/>
-          <TextBlock Text="Adicione os jogos instalados neste computador." Foreground="#A8B7C5" FontSize="13" Margin="0,6,0,22"/>
+          <TextBlock Text="EXPLORAR" Foreground="#A9D144" FontSize="11" FontWeight="Bold"/>
+          <TextBlock Text="Descubra jogos para jogar juntos" FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/>
+          <TextBlock Text="Escolha um jogo instalado neste computador e prepare o coop." Foreground="#B6B6BD" FontSize="13" Margin="0,6,0,22"/>
+
+          <Border Background="#183027" BorderBrush="#4E624F" BorderThickness="1" CornerRadius="16" ClipToBounds="True" Height="290" Margin="0,0,0,25">
+            <Grid>
+              <Image x:Name="ExploreStardewHero" Stretch="UniformToFill"/>
+              <Border Background="{StaticResource HeroShade}"/>
+              <StackPanel Margin="30,0,30,29" VerticalAlignment="Bottom" MaxWidth="550" HorizontalAlignment="Left">
+                <TextBlock Text="EM DESTAQUE  ·  VALE EM EQUIPE" Foreground="#B8E85B" FontSize="11" FontWeight="Bold"/>
+                <TextBlock Text="Stardew Valley" FontSize="35" FontWeight="Bold" Margin="0,7,0,0"/>
+                <TextBlock Text="Um pacote coop para dividir passeios, fazenda e aventuras." Foreground="#F0F0EC" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,17"/>
+                <Button x:Name="StardewAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar e instalar pacote" HorizontalAlignment="Left"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <TextBlock Text="CATÁLOGO" Foreground="#A9D144" FontSize="11" FontWeight="Bold" Margin="0,0,0,12"/>
 
           <Grid Margin="0,4,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="#17212E" CornerRadius="16" BorderBrush="#34495C" BorderThickness="1" ClipToBounds="True" Height="430">
+            <Border Grid.Column="0" Background="#24242A" CornerRadius="16" BorderBrush="#3D3D45" BorderThickness="1" ClipToBounds="True" Height="400">
               <Grid><Grid.RowDefinitions><RowDefinition Height="208"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Image x:Name="ExploreHollowHero" Stretch="UniformToFill"/>
                 <StackPanel Grid.Row="1" Margin="21,17,21,18">
-                  <TextBlock Text="MOD DISPONÍVEL" Foreground="#76D9E5" FontSize="10" FontWeight="Bold"/>
+                  <TextBlock Text="MOD DISPONÍVEL" Foreground="#A9D144" FontSize="10" FontWeight="Bold"/>
                   <TextBlock Text="Hollow Knight" FontSize="23" FontWeight="Bold" Margin="0,8,0,0"/>
                   <TextBlock Text="Family Coop" Foreground="#AEC0CE" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,17"/>
                   <Button x:Name="HollowAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar" HorizontalAlignment="Left"/>
                 </StackPanel>
               </Grid>
             </Border>
-            <Border Grid.Column="2" Background="#17212E" CornerRadius="16" BorderBrush="#34495C" BorderThickness="1" ClipToBounds="True" Height="430">
+            <Border Grid.Column="2" Background="#24242A" CornerRadius="16" BorderBrush="#3D3D45" BorderThickness="1" ClipToBounds="True" Height="400">
               <Grid><Grid.RowDefinitions><RowDefinition Height="208"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Image x:Name="ExploreCover" Stretch="UniformToFill"/>
                 <StackPanel Grid.Row="1" Margin="21,17,21,18">
-                  <TextBlock Text="MOD DISPONÍVEL" Foreground="#76D9E5" FontSize="10" FontWeight="Bold"/>
+                  <TextBlock Text="MOD DISPONÍVEL" Foreground="#A9D144" FontSize="10" FontWeight="Bold"/>
                   <TextBlock Text="BattleBlock Theater" FontSize="23" FontWeight="Bold" Margin="0,8,0,0"/>
                   <TextBlock Text="Campanha cooperativa local" Foreground="#AEC0CE" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,17"/>
                   <Button x:Name="AddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar" HorizontalAlignment="Left"/>
@@ -99,7 +113,7 @@
             </Border>
           </Grid>
 
-          <Border Background="#1D1933" BorderBrush="#655384" BorderThickness="1" CornerRadius="16" Margin="0,16,0,0" ClipToBounds="True">
+          <Border Background="#24242A" BorderBrush="#3D3D45" BorderThickness="1" CornerRadius="16" Margin="0,16,0,0" ClipToBounds="True">
             <Grid Height="232"><Grid.ColumnDefinitions><ColumnDefinition Width="310"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Image x:Name="ExploreRhythmCover" Stretch="UniformToFill"/>
               <StackPanel Grid.Column="1" Margin="26,20" VerticalAlignment="Center">
@@ -111,23 +125,30 @@
             </Grid>
           </Border>
 
-          <Border Background="#173225" BorderBrush="#5F9B70" BorderThickness="1" CornerRadius="16" Margin="0,16,0,0" Padding="25,23">
-            <StackPanel>
-              <TextBlock Text="VALE EM EQUIPE · COOP MAIS LEVE" Foreground="#A8EEAF" FontSize="11" FontWeight="Bold"/>
-              <TextBlock Text="Stardew Valley" FontSize="26" FontWeight="Bold" Margin="0,7,0,0"/>
-              <TextBlock Text="Carona no cavalo, Robin para todos, pausa automática, reinício do dia, ferramentas e informações no controle." Foreground="#C5DCC8" FontSize="13" TextWrapping="Wrap" Margin="0,7,0,17"/>
-              <Button x:Name="StardewAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar e instalar pacote" HorizontalAlignment="Left"/>
-            </StackPanel>
-          </Border>
-
         </StackPanel>
       </ScrollViewer>
 
       <ScrollViewer x:Name="LibraryPage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
         <StackPanel Margin="32,28,32,32">
-          <TextBlock Text="BIBLIOTECA" Foreground="#76D9E5" FontSize="11" FontWeight="Bold"/>
+          <TextBlock Text="BIBLIOTECA" Foreground="#A9D144" FontSize="11" FontWeight="Bold"/>
           <TextBlock Text="Meus jogos" FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/>
-          <TextBlock Text="Abra o jogo ou atualize o mod." Foreground="#A8B7C5" FontSize="13" Margin="0,6,0,22"/>
+          <TextBlock Text="Suas capas acima; todas as opções para jogar e atualizar logo abaixo." Foreground="#B6B6BD" FontSize="13" Margin="0,6,0,22"/>
+
+          <WrapPanel Margin="0,0,0,20">
+            <Border x:Name="GalleryHollow" Visibility="Collapsed" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+              <StackPanel><Image x:Name="GalleryHollowCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Hollow Knight" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+            </Border>
+            <Border x:Name="GalleryBattle" Visibility="Collapsed" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+              <StackPanel><Image x:Name="GalleryBattleCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="BattleBlock Theater" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+            </Border>
+            <Border x:Name="GalleryRhythm" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+              <StackPanel><Image x:Name="GalleryRhythmCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Rhythm Doctor" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+            </Border>
+            <Border x:Name="GalleryStardew" Visibility="Collapsed" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+              <StackPanel><Image x:Name="GalleryStardewCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Stardew Valley" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+            </Border>
+          </WrapPanel>
+          <TextBlock Text="JOGOS E AÇÕES" Foreground="#A9D144" FontSize="11" FontWeight="Bold" Margin="0,2,0,14"/>
 
           <Border x:Name="EmptyLibrary" Background="#17212E" BorderBrush="#2C3B4C" BorderThickness="1" CornerRadius="18" Padding="35" MinHeight="230">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="370">
@@ -185,8 +206,10 @@
           </StackPanel>
 
           <StackPanel x:Name="StardewLibraryGame" Visibility="Collapsed" Margin="0,16,0,0">
-            <Border Background="#173225" BorderBrush="#5F9B70" BorderThickness="1" CornerRadius="16" Padding="24,20">
-              <StackPanel>
+            <Border Background="#24242A" BorderBrush="#536E4E" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+              <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Image x:Name="StardewLibraryCover" Stretch="UniformToFill"/>
+              <StackPanel Grid.Column="1" Margin="24,20">
                 <TextBlock Text="VALE EM EQUIPE" Foreground="#A8EEAF" FontSize="11" FontWeight="Bold"/>
                 <TextBlock Text="Stardew Valley" FontSize="27" FontWeight="Bold" Margin="0,6,0,0"/>
                 <TextBlock x:Name="StardewStatus" Foreground="#C5DCC8" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap"/>
@@ -197,7 +220,7 @@
                   <Button x:Name="StardewUpdateButton" Style="{StaticResource SoftButton}" Content="↻  Atualizar pacote" Margin="0,0,8,8"/>
                   <Button x:Name="StardewChooseButton" Style="{StaticResource SoftButton}" Content="Localizar jogo" Margin="0,0,0,8"/>
                 </WrapPanel>
-              </StackPanel>
+              </StackPanel></Grid>
             </Border>
           </StackPanel>
 
