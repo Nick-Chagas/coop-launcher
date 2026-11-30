@@ -2,6 +2,10 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor e Stardew Valley.
 
+## Versão 0.8.3
+
+- **Versão 0.8.3:** capas da Biblioteca agora abrem a página de cada jogo, com arte, estado e todos os botões; Voltar retorna à grade.
+
 ## Versão 0.8.2
 
 - **Versão 0.8.2:** Explorar ganhou destaque ilustrado de Stardew Valley e a Biblioteca mostra capas em grade, com os mesmos controles de cada jogo abaixo.

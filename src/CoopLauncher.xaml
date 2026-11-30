@@ -32,6 +32,19 @@
       <Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="Padding" Value="16,12"/><Setter Property="Margin" Value="0,3,0,0"/>
     </Style>
+    <Style x:Key="GameTile" TargetType="Button">
+      <Setter Property="Foreground" Value="#F6F8FC"/><Setter Property="Background" Value="#29292E"/>
+      <Setter Property="BorderBrush" Value="#44444B"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="11" ClipToBounds="True">
+          <ContentPresenter/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="#A9D144"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
     <LinearGradientBrush x:Key="HeroShade" StartPoint="0,0.5" EndPoint="1,0.5">
       <GradientStop Color="#F5101014" Offset="0"/><GradientStop Color="#C8101014" Offset="0.38"/>
       <GradientStop Color="#30101014" Offset="0.78"/><GradientStop Color="#00101014" Offset="1"/>
@@ -62,7 +75,7 @@
               <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#BDBDC4" FontSize="12" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Coop Launcher 0.8.2" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
+          <TextBlock Text="Coop Launcher 0.8.3" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -130,25 +143,25 @@
 
       <ScrollViewer x:Name="LibraryPage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
         <StackPanel Margin="32,28,32,32">
+          <StackPanel x:Name="LibraryOverview">
           <TextBlock Text="BIBLIOTECA" Foreground="#A9D144" FontSize="11" FontWeight="Bold"/>
           <TextBlock Text="Meus jogos" FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/>
-          <TextBlock Text="Suas capas acima; todas as opções para jogar e atualizar logo abaixo." Foreground="#B6B6BD" FontSize="13" Margin="0,6,0,22"/>
+          <TextBlock Text="Selecione uma capa para jogar ou configurar o mod." Foreground="#B6B6BD" FontSize="13" Margin="0,6,0,22"/>
 
           <WrapPanel Margin="0,0,0,20">
-            <Border x:Name="GalleryHollow" Visibility="Collapsed" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+            <Button x:Name="GalleryHollow" Style="{StaticResource GameTile}" Visibility="Collapsed" Width="172" Margin="0,0,13,13">
               <StackPanel><Image x:Name="GalleryHollowCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Hollow Knight" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
-            </Border>
-            <Border x:Name="GalleryBattle" Visibility="Collapsed" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+            </Button>
+            <Button x:Name="GalleryBattle" Style="{StaticResource GameTile}" Visibility="Collapsed" Width="172" Margin="0,0,13,13">
               <StackPanel><Image x:Name="GalleryBattleCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="BattleBlock Theater" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
-            </Border>
-            <Border x:Name="GalleryRhythm" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+            </Button>
+            <Button x:Name="GalleryRhythm" Style="{StaticResource GameTile}" Width="172" Margin="0,0,13,13">
               <StackPanel><Image x:Name="GalleryRhythmCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Rhythm Doctor" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
-            </Border>
-            <Border x:Name="GalleryStardew" Visibility="Collapsed" Width="172" Background="#29292E" BorderBrush="#44444B" BorderThickness="1" CornerRadius="11" Margin="0,0,13,13" ClipToBounds="True">
+            </Button>
+            <Button x:Name="GalleryStardew" Style="{StaticResource GameTile}" Visibility="Collapsed" Width="172" Margin="0,0,13,13">
               <StackPanel><Image x:Name="GalleryStardewCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Stardew Valley" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
-            </Border>
+            </Button>
           </WrapPanel>
-          <TextBlock Text="JOGOS E AÇÕES" Foreground="#A9D144" FontSize="11" FontWeight="Bold" Margin="0,2,0,14"/>
 
           <Border x:Name="EmptyLibrary" Background="#17212E" BorderBrush="#2C3B4C" BorderThickness="1" CornerRadius="18" Padding="35" MinHeight="230">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="370">
@@ -157,6 +170,12 @@
               <Button x:Name="EmptyExploreButton" Style="{StaticResource AccentButton}" Content="Descobrir jogos" HorizontalAlignment="Center"/>
             </StackPanel>
           </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="GameDetailPanel" Visibility="Collapsed">
+            <Button x:Name="BackToLibraryButton" Style="{StaticResource SoftButton}" Content="←  Voltar à biblioteca" HorizontalAlignment="Left" Margin="0,0,0,23"/>
+            <TextBlock x:Name="GameDetailTitle" FontSize="31" FontWeight="Bold" Margin="0,0,0,5"/>
+            <TextBlock x:Name="GameDetailSubtitle" Foreground="#B6B6BD" FontSize="13" Margin="0,0,0,23" TextWrapping="Wrap"/>
 
           <StackPanel x:Name="HollowLibraryGame" Visibility="Collapsed">
             <Border CornerRadius="16" BorderBrush="#34495C" BorderThickness="1" ClipToBounds="True" Background="#17212E">
@@ -248,6 +267,7 @@
                 <Button x:Name="ChooseGameButton" Grid.Column="2" Style="{StaticResource SoftButton}" Content="Trocar .exe" VerticalAlignment="Center" Margin="12,0,0,0"/>
               </Grid>
             </Border>
+          </StackPanel>
           </StackPanel>
         </StackPanel>
       </ScrollViewer>
