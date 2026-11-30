@@ -1,5 +1,7 @@
 using HarmonyLib;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using System.Runtime.CompilerServices;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewModdingAPI.Utilities;
@@ -18,14 +20,17 @@ public sealed class CoopValleyMod : Mod
     private const string BoardAcceptedMessage = "board-accepted";
     private const string LeaveMessage = "leave";
     private static CoopValleyMod? instance;
+    private static readonly ConditionalWeakTable<ExitPage, ClickableComponent> restartButtons = new();
     private readonly PerScreen<RideState> ride = new(() => new RideState());
     private readonly Dictionary<long, long> passengers = new();
     private ModConfig config = null!;
+    private ClockOnlyPause clockPause = null!;
 
     public override void Entry(IModHelper helper)
     {
         instance = this;
         config = helper.ReadConfig<ModConfig>();
+        clockPause = new ClockOnlyPause(helper, Monitor, ModManifest);
         var harmony = new Harmony(ModManifest.UniqueID);
         harmony.Patch(AccessTools.Method(typeof(CarpenterMenu), "resetBounds"),
             postfix: new HarmonyMethod(typeof(CoopValleyMod), nameof(AfterCarpenterBounds)));
@@ -33,6 +38,12 @@ public sealed class CoopValleyMod : Mod
             postfix: new HarmonyMethod(typeof(CoopValleyMod), nameof(AfterDemolishPermission)));
         harmony.Patch(AccessTools.Method(typeof(CarpenterMenu), "HasPermissionsToPaint"),
             postfix: new HarmonyMethod(typeof(CoopValleyMod), nameof(AfterPaintPermission)));
+        harmony.Patch(AccessTools.Constructor(typeof(ExitPage), new[] { typeof(int), typeof(int), typeof(int), typeof(int) }),
+            postfix: new HarmonyMethod(typeof(CoopValleyMod), nameof(AfterExitPageCreated)));
+        harmony.Patch(AccessTools.Method(typeof(ExitPage), nameof(ExitPage.draw), new[] { typeof(SpriteBatch) }),
+            postfix: new HarmonyMethod(typeof(CoopValleyMod), nameof(AfterExitPageDraw)));
+        harmony.Patch(AccessTools.Method(typeof(ExitPage), nameof(ExitPage.receiveLeftClick), new[] { typeof(int), typeof(int), typeof(bool) }),
+            prefix: new HarmonyMethod(typeof(CoopValleyMod), nameof(BeforeExitPageClick)));
 
         helper.Events.GameLoop.SaveLoaded += OnSaveLoaded;
         helper.Events.GameLoop.DayStarted += OnDayStarted;
@@ -71,6 +82,59 @@ public sealed class CoopValleyMod : Mod
     {
         if (instance?.config.BuildingAccessForEveryone == true && Context.IsWorldReady && b != null)
             __result = true;
+    }
+
+    private static void AfterExitPageCreated(ExitPage __instance)
+    {
+        if (!Context.IsWorldReady || !Game1.IsMasterGame || instance == null) return;
+        const string label = "Reiniciar dia";
+        int width = (int)Game1.dialogueFont.MeasureString(label).X + 64;
+        var button = new ClickableComponent(
+            new Rectangle(__instance.xPositionOnScreen + (__instance.width - width) / 2,
+                __instance.yPositionOnScreen + 100, width, 88), "", label)
+        {
+            myID = 537,
+            upNeighborID = 12349,
+            downNeighborID = 535
+        };
+        __instance.exitToTitle.upNeighborID = 537;
+        __instance.allClickableComponents ??= new List<ClickableComponent>();
+        __instance.allClickableComponents.Add(button);
+        restartButtons.Add(__instance, button);
+    }
+
+    private static void AfterExitPageDraw(ExitPage __instance, SpriteBatch b)
+    {
+        if (!restartButtons.TryGetValue(__instance, out ClickableComponent? button)) return;
+        IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9),
+            button.bounds.X, button.bounds.Y, button.bounds.Width, button.bounds.Height, Color.White, 4f);
+        Utility.drawTextWithShadow(b, button.label, Game1.dialogueFont,
+            new Vector2(button.bounds.Center.X, button.bounds.Center.Y + 4) -
+            Game1.dialogueFont.MeasureString(button.label) / 2f,
+            Game1.textColor, 1f, -1f, -1, -1, 0f);
+    }
+
+    private static bool BeforeExitPageClick(ExitPage __instance, int x, int y)
+    {
+        if (!restartButtons.TryGetValue(__instance, out ClickableComponent? button) ||
+            !button.containsPoint(x, y)) return true;
+        if (!Context.IsWorldReady || !Game1.IsMasterGame) return false;
+        Game1.playSound("smallSelect");
+        Game1.currentLocation.createQuestionDialogue(
+            "Reiniciar este dia? O progresso desde a última noite será perdido. Os outros jogadores precisarão entrar novamente.",
+            Game1.currentLocation.createYesNoResponses(),
+            (_, answer) =>
+            {
+                if (answer != "Yes") return;
+                string slot = Game1.player.slotName;
+                Game1.ExitToTitle(() =>
+                {
+                    Game1.multiplayerMode = 2;
+                    SaveGame.Load(slot);
+                    Game1.exitActiveMenu();
+                });
+            });
+        return false;
     }
 
     private void OnSaveLoaded(object? sender, SaveLoadedEventArgs e)

@@ -2,10 +2,12 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor e Stardew Valley.
 
-## Versão 0.8.0
+## Versão 0.8.1
 
+- **Versão 0.8.1:** Vale em Equipe 0.3.0 adiciona **Reiniciar dia** na aba Sair para o anfitrião, com confirmação e recarga do último save; os convidados entram novamente. A pausa agora congela apenas o relógio: inventário requer que todos abram o menu, enquanto comida, transições, ônibus, elevador, escadas e cutscenes param o tempo quando qualquer jogador está nessas ações. O UI Info Suite 2 aceita clique do analógico direito para ver um alcance e gatilho esquerdo + clique do analógico direito para ver todos.
+- O Pause in Multiplayer Revived da versão anterior é desativado, com a pasta preservada em `Mods/.PauseInMultiplayer-disabled-by-Vale`.
 - **Vale em Equipe 0.2.0** para Stardew Valley no Game Pass PC ou Steam: carona no cavalo, permissões de construção na Robin para fazendeiros convidados e seleção automática de machado ou picareta ao usar a ferramenta em árvores, galhos, pedras e recursos grandes.
-- O cartão de Stardew instala nosso mod incluído no app, além de SMAPI 4.5.2, Pause in Multiplayer Revived 1.9.1 e UI Info Suite 2 2.3.7 baixados dos lançamentos oficiais com SHA-256 verificado. Cada jogador instala o pacote no próprio PC.
+- O cartão de Stardew instala nosso mod incluído no app, além de SMAPI 4.5.2 e UI Info Suite 2 2.3.7 baixados dos lançamentos oficiais com SHA-256 verificado. Cada jogador instala o pacote no próprio PC.
 - No botão **Atualizar pacote**, o launcher usa o manifesto publicado para baixar versões novas do nosso mod. **Jogar com Vale em Equipe** abre o SMAPI; **Jogar sem mod** abre o executável original.
 - A pausa compartilhada congela o relógio durante eventos e ações que pausam no modo solo. A exibição da mesma cutscene para todos ainda não está implementada.
 

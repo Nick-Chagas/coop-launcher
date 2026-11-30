@@ -10,11 +10,9 @@ using System.Text.RegularExpressions;
 
 internal static class StardewMod
 {
-    internal const string Version = "0.2.0";
+    internal const string Version = "0.3.0";
     private const string SmapiUrl = "https://github.com/Pathoschild/SMAPI/releases/download/4.5.2/SMAPI-4.5.2-installer.zip";
     private const string SmapiHash = "DD01DDCA7B566BFE0D3B3D2D03833496ABC56C53DA976241F2AB443F5484ACC4";
-    private const string PauseUrl = "https://github.com/mishahawthorn/PauseInMultiplayer/releases/download/1.9.1/PauseInMultiplayer.1.9.1.zip";
-    private const string PauseHash = "23693AC151ACCFB1B2E805A769FE135711885CC35D35BE68EA07A29C7DD349C7";
     private const string InfoUrl = "https://github.com/Annosz/UIInfoSuite2/releases/download/v2.3.7/UIInfoSuite2.v2.3.7.zip";
     private const string InfoHash = "27AD51A664D37DB1AEFFC51BFA8493966F99614FC106383B18AE2FA5B800F975";
 
@@ -42,7 +40,6 @@ internal static class StardewMod
         string own = Path.Combine(root, "Mods", "CoopValley", "manifest.json");
         if (!File.Exists(Path.Combine(root, "StardewModdingAPI.exe")) ||
             !File.Exists(Path.Combine(root, "Mods", "CoopValley", "CoopValley.dll")) ||
-            !File.Exists(Path.Combine(root, "Mods", "PauseInMultiplayer", "PauseInMultiplayer.dll")) ||
             !File.Exists(Path.Combine(root, "Mods", "UIInfoSuite2", "UIInfoSuite2.dll")) || !File.Exists(own)) return "0.0.0";
         try
         {
@@ -82,14 +79,37 @@ internal static class StardewMod
             }
             File.Copy(Path.Combine(root, "Stardew Valley.deps.json"), Path.Combine(root, "StardewModdingAPI.deps.json"), true);
         }
-        if (!File.Exists(Path.Combine(root, "Mods", "PauseInMultiplayer", "PauseInMultiplayer.dll")))
-            Extract(Download(PauseUrl, PauseHash), Path.Combine(root, "Mods"));
+        DisablePreviousPause(root);
         if (!File.Exists(Path.Combine(root, "Mods", "UIInfoSuite2", "UIInfoSuite2.dll")))
             Extract(Download(InfoUrl, InfoHash), Path.Combine(root, "Mods"));
+        ConfigureControllerInfo(root);
         Extract(bundle, Path.Combine(root, "Mods"));
-        string config = Path.Combine(root, "Mods", "PauseInMultiplayer", "config.json");
-        if (!File.Exists(config)) File.WriteAllText(config,
-            "{\"AnyCutscenePauses\":true,\"AnyPlayerPauses\":true,\"LockMonsters\":true,\"LockEnergy\":true,\"FixSkullTime\":true,\"FixSkullTimeAnyPlayer\":true}");
+    }
+
+    private static void DisablePreviousPause(string root)
+    {
+        string folder = Path.Combine(root, "Mods", "PauseInMultiplayer");
+        string manifest = Path.Combine(folder, "manifest.json");
+        if (!Directory.Exists(folder) || !File.Exists(manifest) ||
+            !File.ReadAllText(manifest).Contains("mishmaash.PauseInMultiplayer")) return;
+        string disabled = Path.Combine(root, "Mods", ".PauseInMultiplayer-disabled-by-Vale");
+        if (Directory.Exists(disabled)) disabled += "-" + Guid.NewGuid().ToString("N");
+        Directory.Move(folder, disabled);
+    }
+
+    private static void ConfigureControllerInfo(string root)
+    {
+        string config = Path.Combine(root, "Mods", "UIInfoSuite2", "config.json");
+        if (!File.Exists(config))
+        {
+            File.WriteAllText(config,
+                "{\"ShowOneRange\":\"LeftControl, RightStick\",\"ShowAllRange\":\"LeftControl + LeftAlt, LeftTrigger + RightStick\"}");
+            return;
+        }
+        string text = File.ReadAllText(config);
+        text = Regex.Replace(text, "(\"ShowOneRange\"\\s*:\\s*)\"LeftControl\"", "${1}\"LeftControl, RightStick\"");
+        text = Regex.Replace(text, "(\"ShowAllRange\"\\s*:\\s*)\"LeftControl \\+ LeftAlt\"", "${1}\"LeftControl + LeftAlt, LeftTrigger + RightStick\"");
+        File.WriteAllText(config, text);
     }
 
     internal static void Launch(string exe, bool withMods)
@@ -106,7 +126,7 @@ internal static class StardewMod
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         using (var client = new WebClient())
         {
-            client.Headers[HttpRequestHeader.UserAgent] = "CoopLauncher/0.8.0";
+            client.Headers[HttpRequestHeader.UserAgent] = "CoopLauncher/0.8.1";
             byte[] bytes = client.DownloadData(url);
             using (var sha = SHA256.Create())
             {

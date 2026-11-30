@@ -62,7 +62,7 @@
               <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#ABBBC9" FontSize="12" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Coop Launcher 0.8.0" Foreground="#76889B" FontSize="11" Margin="9,0,0,0"/>
+          <TextBlock Text="Coop Launcher 0.8.1" Foreground="#76889B" FontSize="11" Margin="9,0,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -115,7 +115,7 @@
             <StackPanel>
               <TextBlock Text="VALE EM EQUIPE · COOP MAIS LEVE" Foreground="#A8EEAF" FontSize="11" FontWeight="Bold"/>
               <TextBlock Text="Stardew Valley" FontSize="26" FontWeight="Bold" Margin="0,7,0,0"/>
-              <TextBlock Text="Carona no cavalo, Robin para todos, pausa compartilhada, ferramentas automáticas e informações da fazenda." Foreground="#C5DCC8" FontSize="13" TextWrapping="Wrap" Margin="0,7,0,17"/>
+              <TextBlock Text="Carona no cavalo, Robin para todos, pausa automática, reinício do dia, ferramentas e informações no controle." Foreground="#C5DCC8" FontSize="13" TextWrapping="Wrap" Margin="0,7,0,17"/>
               <Button x:Name="StardewAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar e instalar pacote" HorizontalAlignment="Left"/>
             </StackPanel>
           </Border>
