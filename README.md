@@ -2,6 +2,10 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor e Stardew Valley.
 
+## Versão 0.8.4
+
+- **Versão 0.8.4:** os quatro jogos aparecem na Biblioteca mesmo antes da instalação. A página de cada jogo tem banner e ações de mod; Explorar adiciona à Biblioteca e tenta localizar o executável para instalar o mod. Stardew busca Game Pass PC e Steam em unidades locais, com seleção manual quando necessário.
+
 ## Versão 0.8.3
 
 - **Versão 0.8.3:** capas da Biblioteca agora abrem a página de cada jogo, com arte, estado e todos os botões; Voltar retorna à grade.

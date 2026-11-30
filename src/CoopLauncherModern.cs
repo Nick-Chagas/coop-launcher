@@ -124,7 +124,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryStardew").Click += (s, e) => SelectGame("stardew");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.8.3\n\nAdicione um jogo, instale o mod compatível e use Atualizações para receber novas versões.",
+            "Coop Launcher 0.8.4\n\nAdicione um jogo à biblioteca, localize a instalação e instale o mod por lá.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -162,7 +162,7 @@ internal static class CoopLauncherModern
         stardewAdded = File.Exists(Path.Combine(ConfigDirectory(), "stardew.added")) || StardewMod.InstalledVersion(stardewExe) != "0.0.0";
         Refresh();
         if (hollowAdded && HollowReady()) CreateHollowShortcuts();
-        if (added || hollowAdded || rhythmAdded || stardewAdded) ShowLibrary(); else ShowExplore();
+        ShowLibrary();
         window.ContentRendered += (s, e) => CheckUpdates(false);
         app.Run(window);
     }
@@ -423,15 +423,15 @@ internal static class CoopLauncherModern
     {
         try
         {
-            if (!HollowGameExists()) { ChooseHollow(); if (!HollowGameExists()) return; }
             Directory.CreateDirectory(ConfigDirectory());
-            File.WriteAllText(Path.Combine(ConfigDirectory(), "hollowknight.path"), hollowExe);
             File.WriteAllText(Path.Combine(ConfigDirectory(), "hollowknight.added"), "1");
             hollowAdded = true;
-            CreateHollowShortcuts();
+            if (HollowGameExists()) CreateHollowShortcuts();
             Refresh();
             ShowLibrary();
             SelectGame("hollow");
+            if (HollowGameExists() && !HollowModPresent())
+                InstallUpdate(() => CoopUpdates.InstallFamilyBundled(Path.GetDirectoryName(hollowExe)));
         }
         catch (Exception ex) { MessageBox.Show(window, ex.Message, "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
@@ -456,12 +456,13 @@ internal static class CoopLauncherModern
         bool modPresent = HollowModPresent();
         bool gameExists = HollowGameExists();
         string familyVersion = gameExists ? CoopUpdates.FamilyVersion(Path.GetDirectoryName(hollowExe)) : "0.0.0";
-        hollowLibraryGame.Visibility = selectedGame == "hollow" && hollowAdded ? Visibility.Visible : Visibility.Collapsed;
-        hollowAddButton.Content = hollowAdded ? "Abrir" : "＋  Adicionar";
+        hollowLibraryGame.Visibility = selectedGame == "hollow" ? Visibility.Visible : Visibility.Collapsed;
+        hollowAddButton.Content = hollowAdded ? "Abrir na biblioteca" : "＋  Adicionar à biblioteca";
         hollowGamePath.Text = string.IsNullOrEmpty(hollowExe) ? "Jogo ainda não escolhido" : hollowExe;
         bool playable = familyVersion != "0.0.0" && (ready || HollowActiveModPresent());
         hollowPrimaryButton.Content = playable ? "▶  Jogar com Family Coop" : "Instalar Family Coop";
-        hollowPrimaryButton.IsEnabled = gameExists;
+        hollowPrimaryButton.IsEnabled = true;
+        if (!gameExists) hollowPrimaryButton.Content = "Localizar jogo";
         hollowUpdateButton.Content = modPresent ? "↻  Atualizar Family Coop" : "↓  Instalar mod incluído";
         hollowOriginalButton.IsEnabled = gameExists;
         hollowSkinButton.IsEnabled = ready;
@@ -472,7 +473,8 @@ internal static class CoopLauncherModern
 
     private static void HollowPrimaryAction()
     {
-        if (!HollowGameExists()) { ChooseHollow(); return; }
+        if (!HollowGameExists()) ChooseHollow();
+        if (!HollowGameExists()) return;
         if (CoopUpdates.FamilyVersion(Path.GetDirectoryName(hollowExe)) == "0.0.0" ||
             (!HollowReady() && !HollowActiveModPresent()))
         {
@@ -582,6 +584,7 @@ internal static class CoopLauncherModern
             Refresh();
             ShowLibrary();
             SelectGame("battle");
+            if (state == ModState.Original) InstallUpdate(() => BattleBlockMod.Install(selectedExe));
         }
         catch (Exception ex) { MessageBox.Show(window, ex.Message, "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
@@ -624,43 +627,48 @@ internal static class CoopLauncherModern
         stardewExe = dialog.FileName;
         Directory.CreateDirectory(ConfigDirectory());
         File.WriteAllText(Path.Combine(ConfigDirectory(), "stardew.path"), stardewExe);
-        RefreshStardew();
+        File.WriteAllText(Path.Combine(ConfigDirectory(), "stardew.added"), "1");
+        stardewAdded = true;
+        Refresh();
     }
 
     private static void AddStardewToLibrary()
     {
-        if (!StardewMod.Exists(stardewExe)) ChooseStardew();
-        if (!StardewMod.Exists(stardewExe)) return;
         Directory.CreateDirectory(ConfigDirectory());
-        File.WriteAllText(Path.Combine(ConfigDirectory(), "stardew.path"), stardewExe);
         File.WriteAllText(Path.Combine(ConfigDirectory(), "stardew.added"), "1");
         stardewAdded = true;
+        if (!StardewMod.Exists(stardewExe)) stardewExe = StardewMod.FindInstalledGame();
         Refresh();
         ShowLibrary();
         SelectGame("stardew");
         if (StardewMod.InstalledVersion(stardewExe) == "0.0.0")
-            InstallUpdate(() => StardewMod.InstallBundled(stardewExe));
+        {
+            if (StardewMod.Exists(stardewExe)) InstallUpdate(() => StardewMod.InstallBundled(stardewExe));
+        }
     }
 
     private static void RefreshStardew()
     {
         bool found = StardewMod.Exists(stardewExe);
         string version = StardewMod.InstalledVersion(stardewExe);
-        stardewLibraryGame.Visibility = selectedGame == "stardew" && stardewAdded ? Visibility.Visible : Visibility.Collapsed;
-        Find<Button>("StardewAddButton").Content = stardewAdded ? "Abrir" : "＋  Adicionar e instalar pacote";
+        stardewLibraryGame.Visibility = selectedGame == "stardew" ? Visibility.Visible : Visibility.Collapsed;
+        Find<Button>("StardewAddButton").Content = stardewAdded ? "Abrir na biblioteca" : "＋  Adicionar à biblioteca";
         stardewGamePath.Text = found ? stardewExe : "Jogo ainda não localizado";
         stardewStatus.Text = !found ? "Localize o jogo para instalar Vale em Equipe." :
             version == "0.0.0" ? "Pacote disponível: Robin, cavalo, pausa, ferramentas e informações." :
             "Pacote v" + version + " instalado. Abra com mod ou atualize aqui.";
-        stardewPrimaryButton.Content = version == "0.0.0" ? "↓  Instalar pacote" : "▶  Jogar com Vale em Equipe";
-        stardewPrimaryButton.IsEnabled = found;
+        stardewPrimaryButton.Content = !found ? "Localizar jogo" : version == "0.0.0" ? "↓  Instalar pacote" : "▶  Jogar com Vale em Equipe";
+        stardewPrimaryButton.IsEnabled = true;
         stardewOriginalButton.IsEnabled = found;
         stardewUpdateButton.IsEnabled = found;
+        Find<Button>("StardewChooseButton").Visibility = found ? Visibility.Visible : Visibility.Collapsed;
+        Find<Button>("StardewChooseButton").Content = "Trocar executável";
     }
 
     private static void StardewPrimaryAction()
     {
-        if (!StardewMod.Exists(stardewExe)) { ChooseStardew(); return; }
+        if (!StardewMod.Exists(stardewExe)) ChooseStardew();
+        if (!StardewMod.Exists(stardewExe)) return;
         if (StardewMod.InstalledVersion(stardewExe) == "0.0.0")
             InstallUpdate(() => StardewMod.InstallBundled(stardewExe));
         else LaunchStardew(true);
@@ -701,6 +709,7 @@ internal static class CoopLauncherModern
     private static void SelectGame(string game)
     {
         selectedGame = game;
+        if (game == "stardew" && !StardewMod.Exists(stardewExe)) stardewExe = StardewMod.FindInstalledGame();
         Find<FrameworkElement>("LibraryOverview").Visibility = Visibility.Collapsed;
         Find<FrameworkElement>("GameDetailPanel").Visibility = Visibility.Visible;
         string title = game == "hollow" ? "Hollow Knight" : game == "battle" ? "BattleBlock Theater" :
@@ -710,10 +719,20 @@ internal static class CoopLauncherModern
             game == "rhythm" ? "Pulso em Equipe · jogo e mod" : "Vale em Equipe · jogo e pacote coop";
         Find<TextBlock>("GameDetailTitle").Text = title;
         Find<TextBlock>("GameDetailSubtitle").Text = subtitle;
-        libraryGame.Visibility = game == "battle" && added ? Visibility.Visible : Visibility.Collapsed;
-        hollowLibraryGame.Visibility = game == "hollow" && hollowAdded ? Visibility.Visible : Visibility.Collapsed;
-        rhythmLibraryGame.Visibility = game == "rhythm" && rhythmAdded ? Visibility.Visible : Visibility.Collapsed;
-        stardewLibraryGame.Visibility = game == "stardew" && stardewAdded ? Visibility.Visible : Visibility.Collapsed;
+        libraryGame.Visibility = game == "battle" ? Visibility.Visible : Visibility.Collapsed;
+        hollowLibraryGame.Visibility = game == "hollow" ? Visibility.Visible : Visibility.Collapsed;
+        rhythmLibraryGame.Visibility = game == "rhythm" ? Visibility.Visible : Visibility.Collapsed;
+        stardewLibraryGame.Visibility = game == "stardew" ? Visibility.Visible : Visibility.Collapsed;
+        Find<Image>("GameHeroImage").Source = game == "hollow" ? Artwork("HollowKnight-header.jpg") :
+            game == "battle" ? Artwork("BattleBlock-cover.jpg") :
+            game == "rhythm" ? Artwork("RhythmDoctor-header.jpg") : Artwork("Stardew-hero.jpg");
+        Find<TextBlock>("GameHeroEyebrow").Text = game == "hollow" ? "FAMILY COOP" :
+            game == "battle" ? "CAMPANHA COOPERATIVA" : game == "rhythm" ? "PULSO EM EQUIPE" : "VALE EM EQUIPE";
+        if (game == "stardew")
+        {
+            RefreshStardew();
+            Find<TextBlock>("GalleryStardewState").Text = StardewMod.Exists(stardewExe) ? "Jogo encontrado" : "Localizar jogo";
+        }
         libraryPage.ScrollToTop();
     }
 
@@ -734,13 +753,17 @@ internal static class CoopLauncherModern
     {
         try { state = BattleBlockMod.Check(selectedExe); }
         catch { state = ModState.Unsupported; }
-        emptyLibrary.Visibility = (added || hollowAdded || rhythmAdded || stardewAdded) ? Visibility.Collapsed : Visibility.Visible;
-        libraryGame.Visibility = selectedGame == "battle" && added ? Visibility.Visible : Visibility.Collapsed;
-        Find<FrameworkElement>("GalleryBattle").Visibility = added ? Visibility.Visible : Visibility.Collapsed;
-        Find<FrameworkElement>("GalleryHollow").Visibility = hollowAdded ? Visibility.Visible : Visibility.Collapsed;
-        Find<FrameworkElement>("GalleryStardew").Visibility = stardewAdded ? Visibility.Visible : Visibility.Collapsed;
-        Find<FrameworkElement>("GalleryRhythm").Visibility = rhythmAdded ? Visibility.Visible : Visibility.Collapsed;
-        addButton.Content = added ? "Abrir" : "＋  Adicionar";
+        emptyLibrary.Visibility = Visibility.Collapsed;
+        libraryGame.Visibility = selectedGame == "battle" ? Visibility.Visible : Visibility.Collapsed;
+        Find<FrameworkElement>("GalleryBattle").Visibility = Visibility.Visible;
+        Find<FrameworkElement>("GalleryHollow").Visibility = Visibility.Visible;
+        Find<FrameworkElement>("GalleryStardew").Visibility = Visibility.Visible;
+        Find<FrameworkElement>("GalleryRhythm").Visibility = Visibility.Visible;
+        addButton.Content = added ? "Abrir na biblioteca" : "＋  Adicionar à biblioteca";
+        Find<TextBlock>("GalleryBattleState").Text = state == ModState.Installed ? "Mod instalado" : state == ModState.Original ? "Jogo encontrado" : "Localizar jogo";
+        Find<TextBlock>("GalleryHollowState").Text = HollowGameExists() ? "Jogo encontrado" : "Localizar jogo";
+        Find<TextBlock>("GalleryRhythmState").Text = RhythmDoctorMod.Exists(rhythmExe) ? "Jogo encontrado" : "Localizar jogo";
+        Find<TextBlock>("GalleryStardewState").Text = StardewMod.Exists(stardewExe) ? "Jogo encontrado" : "Localizar jogo";
         gamePath.Text = string.IsNullOrEmpty(selectedExe) ? "Executável ainda não escolhido" : selectedExe;
         battleModVersion.Text = state == ModState.Installed ? "Mod v" + CoopUpdates.BattleVersion() + " ativo" : "Campanha coop local";
         restore.Visibility = state == ModState.Installed ? Visibility.Visible : Visibility.Collapsed;
@@ -792,12 +815,10 @@ internal static class CoopLauncherModern
 
     private static void AddRhythmToLibrary()
     {
-        if (!RhythmDoctorMod.Exists(rhythmExe)) ChooseRhythm();
-        if (!RhythmDoctorMod.Exists(rhythmExe)) return;
         Directory.CreateDirectory(ConfigDirectory());
-        File.WriteAllText(Path.Combine(ConfigDirectory(), "rhythmdoctor.path"), rhythmExe);
         File.WriteAllText(Path.Combine(ConfigDirectory(), "rhythmdoctor.added"), "1");
         rhythmAdded = true;
+        if (!RhythmDoctorMod.Exists(rhythmExe)) rhythmExe = RhythmDoctorMod.FindInstalledGame();
         Refresh();
         ShowLibrary();
         SelectGame("rhythm");
@@ -839,8 +860,8 @@ internal static class CoopLauncherModern
     {
         bool found = RhythmDoctorMod.Exists(rhythmExe);
         string version = found ? RhythmDoctorMod.InstalledVersion(rhythmExe) : "0.0.0";
-        rhythmLibraryGame.Visibility = selectedGame == "rhythm" && rhythmAdded ? Visibility.Visible : Visibility.Collapsed;
-        Find<Button>("RhythmAddButton").Content = rhythmAdded ? "Abrir" : "＋  Adicionar e instalar mod";
+        rhythmLibraryGame.Visibility = selectedGame == "rhythm" ? Visibility.Visible : Visibility.Collapsed;
+        Find<Button>("RhythmAddButton").Content = rhythmAdded ? "Abrir na biblioteca" : "＋  Adicionar à biblioteca";
         rhythmGamePath.Text = found ? rhythmExe : "Jogo ainda não localizado";
         bool latest = version != "0.0.0" && version != "outra versão" &&
             !CoopUpdates.IsNewer(RhythmDoctorMod.Version, version);
@@ -929,7 +950,8 @@ internal static class CoopLauncherModern
     {
         try
         {
-            if (state == ModState.Missing || state == ModState.Unsupported) { ChooseGame(); return; }
+            if (state == ModState.Missing || state == ModState.Unsupported) ChooseGame();
+            if (state == ModState.Missing || state == ModState.Unsupported) return;
             if (state == ModState.Original) { BattleBlockMod.Install(selectedExe); Refresh(); return; }
             if (state == ModState.Installed)
             {

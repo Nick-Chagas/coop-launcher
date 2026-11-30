@@ -75,7 +75,7 @@
               <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#BDBDC4" FontSize="12" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Coop Launcher 0.8.3" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
+          <TextBlock Text="Coop Launcher 0.8.4" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -85,7 +85,7 @@
         <StackPanel Margin="32,28,32,32">
           <TextBlock Text="EXPLORAR" Foreground="#A9D144" FontSize="11" FontWeight="Bold"/>
           <TextBlock Text="Descubra jogos para jogar juntos" FontSize="29" FontWeight="Bold" Margin="0,5,0,0"/>
-          <TextBlock Text="Escolha um jogo instalado neste computador e prepare o coop." Foreground="#B6B6BD" FontSize="13" Margin="0,6,0,22"/>
+          <TextBlock Text="Adicione à biblioteca. Lá você localiza o jogo e instala o mod." Foreground="#B6B6BD" FontSize="13" Margin="0,6,0,22"/>
 
           <Border Background="#183027" BorderBrush="#4E624F" BorderThickness="1" CornerRadius="16" ClipToBounds="True" Height="290" Margin="0,0,0,25">
             <Grid>
@@ -95,7 +95,7 @@
                 <TextBlock Text="EM DESTAQUE  ·  VALE EM EQUIPE" Foreground="#B8E85B" FontSize="11" FontWeight="Bold"/>
                 <TextBlock Text="Stardew Valley" FontSize="35" FontWeight="Bold" Margin="0,7,0,0"/>
                 <TextBlock Text="Um pacote coop para dividir passeios, fazenda e aventuras." Foreground="#F0F0EC" FontSize="13" TextWrapping="Wrap" Margin="0,6,0,17"/>
-                <Button x:Name="StardewAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar e instalar pacote" HorizontalAlignment="Left"/>
+                <Button x:Name="StardewAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar à biblioteca" HorizontalAlignment="Left"/>
               </StackPanel>
             </Grid>
           </Border>
@@ -109,7 +109,7 @@
                   <TextBlock Text="MOD DISPONÍVEL" Foreground="#A9D144" FontSize="10" FontWeight="Bold"/>
                   <TextBlock Text="Hollow Knight" FontSize="23" FontWeight="Bold" Margin="0,8,0,0"/>
                   <TextBlock Text="Family Coop" Foreground="#AEC0CE" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,17"/>
-                  <Button x:Name="HollowAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar" HorizontalAlignment="Left"/>
+                  <Button x:Name="HollowAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar à biblioteca" HorizontalAlignment="Left"/>
                 </StackPanel>
               </Grid>
             </Border>
@@ -120,7 +120,7 @@
                   <TextBlock Text="MOD DISPONÍVEL" Foreground="#A9D144" FontSize="10" FontWeight="Bold"/>
                   <TextBlock Text="BattleBlock Theater" FontSize="23" FontWeight="Bold" Margin="0,8,0,0"/>
                   <TextBlock Text="Campanha cooperativa local" Foreground="#AEC0CE" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,17"/>
-                  <Button x:Name="AddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar" HorizontalAlignment="Left"/>
+                  <Button x:Name="AddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar à biblioteca" HorizontalAlignment="Left"/>
                 </StackPanel>
               </Grid>
             </Border>
@@ -133,7 +133,7 @@
                 <TextBlock Text="PULSO EM EQUIPE · 1 A 4 JOGADORES" Foreground="#6FE4E9" FontSize="10" FontWeight="Bold"/>
                 <TextBlock Text="Rhythm Doctor" FontSize="26" FontWeight="Bold" Margin="0,7,0,0"/>
                 <TextBlock Text="Dividam os corações e joguem a mesma música." Foreground="#C2B6D4" FontSize="13" Margin="0,7,0,17" TextWrapping="Wrap"/>
-                <Button x:Name="RhythmAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar e instalar mod" HorizontalAlignment="Left"/>
+                <Button x:Name="RhythmAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar à biblioteca" HorizontalAlignment="Left"/>
               </StackPanel>
             </Grid>
           </Border>
@@ -149,17 +149,17 @@
           <TextBlock Text="Selecione uma capa para jogar ou configurar o mod." Foreground="#B6B6BD" FontSize="13" Margin="0,6,0,22"/>
 
           <WrapPanel Margin="0,0,0,20">
-            <Button x:Name="GalleryHollow" Style="{StaticResource GameTile}" Visibility="Collapsed" Width="172" Margin="0,0,13,13">
-              <StackPanel><Image x:Name="GalleryHollowCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Hollow Knight" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+            <Button x:Name="GalleryHollow" Style="{StaticResource GameTile}" Width="172" Margin="0,0,13,13">
+              <StackPanel><Image x:Name="GalleryHollowCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Hollow Knight" FontWeight="SemiBold" Margin="11,10,8,2" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="GalleryHollowState" FontSize="11" Foreground="#A9D144" Margin="11,0,8,11"/></StackPanel>
             </Button>
-            <Button x:Name="GalleryBattle" Style="{StaticResource GameTile}" Visibility="Collapsed" Width="172" Margin="0,0,13,13">
-              <StackPanel><Image x:Name="GalleryBattleCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="BattleBlock Theater" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+            <Button x:Name="GalleryBattle" Style="{StaticResource GameTile}" Width="172" Margin="0,0,13,13">
+              <StackPanel><Image x:Name="GalleryBattleCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="BattleBlock Theater" FontWeight="SemiBold" Margin="11,10,8,2" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="GalleryBattleState" FontSize="11" Foreground="#A9D144" Margin="11,0,8,11"/></StackPanel>
             </Button>
             <Button x:Name="GalleryRhythm" Style="{StaticResource GameTile}" Width="172" Margin="0,0,13,13">
-              <StackPanel><Image x:Name="GalleryRhythmCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Rhythm Doctor" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+              <StackPanel><Image x:Name="GalleryRhythmCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Rhythm Doctor" FontWeight="SemiBold" Margin="11,10,8,2" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="GalleryRhythmState" FontSize="11" Foreground="#A9D144" Margin="11,0,8,11"/></StackPanel>
             </Button>
-            <Button x:Name="GalleryStardew" Style="{StaticResource GameTile}" Visibility="Collapsed" Width="172" Margin="0,0,13,13">
-              <StackPanel><Image x:Name="GalleryStardewCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Stardew Valley" FontWeight="SemiBold" Margin="11,10,8,12" TextTrimming="CharacterEllipsis"/></StackPanel>
+            <Button x:Name="GalleryStardew" Style="{StaticResource GameTile}" Width="172" Margin="0,0,13,13">
+              <StackPanel><Image x:Name="GalleryStardewCover" Height="235" Stretch="UniformToFill"/><TextBlock Text="Stardew Valley" FontWeight="SemiBold" Margin="11,10,8,2" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="GalleryStardewState" FontSize="11" Foreground="#A9D144" Margin="11,0,8,11"/></StackPanel>
             </Button>
           </WrapPanel>
 
@@ -173,15 +173,25 @@
           </StackPanel>
 
           <StackPanel x:Name="GameDetailPanel" Visibility="Collapsed">
-            <Button x:Name="BackToLibraryButton" Style="{StaticResource SoftButton}" Content="←  Voltar à biblioteca" HorizontalAlignment="Left" Margin="0,0,0,23"/>
-            <TextBlock x:Name="GameDetailTitle" FontSize="31" FontWeight="Bold" Margin="0,0,0,5"/>
-            <TextBlock x:Name="GameDetailSubtitle" Foreground="#B6B6BD" FontSize="13" Margin="0,0,0,23" TextWrapping="Wrap"/>
+            <Button x:Name="BackToLibraryButton" Style="{StaticResource SoftButton}" Content="←  Voltar à biblioteca" HorizontalAlignment="Left" Margin="0,0,0,16"/>
+            <Border Height="300" CornerRadius="16" BorderBrush="#44444B" BorderThickness="1" ClipToBounds="True" Background="#24242A">
+              <Grid>
+                <Image x:Name="GameHeroImage" Stretch="UniformToFill"/>
+                <Border Background="{StaticResource HeroShade}"/>
+                <StackPanel Margin="30,0,30,29" VerticalAlignment="Bottom" HorizontalAlignment="Left" MaxWidth="660">
+                  <TextBlock x:Name="GameHeroEyebrow" Foreground="#C9F06E" FontSize="11" FontWeight="Bold"/>
+                  <TextBlock x:Name="GameDetailTitle" FontSize="37" FontWeight="Bold" Margin="0,6,0,5"/>
+                  <TextBlock x:Name="GameDetailSubtitle" Foreground="#F0F0EF" FontSize="14" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <TextBlock Text="MOD E INSTALAÇÃO" Foreground="#A9D144" FontSize="11" FontWeight="Bold" Margin="0,24,0,13"/>
 
           <StackPanel x:Name="HollowLibraryGame" Visibility="Collapsed">
             <Border CornerRadius="16" BorderBrush="#34495C" BorderThickness="1" ClipToBounds="True" Background="#17212E">
-              <Grid Height="250"><Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Image x:Name="HollowLibraryCover" Stretch="UniformToFill"/>
-                <StackPanel Grid.Column="1" Margin="24,20" VerticalAlignment="Center">
+              <Grid MinHeight="210">
+                <Image x:Name="HollowLibraryCover" Visibility="Collapsed"/>
+                <StackPanel Margin="24,20" VerticalAlignment="Center">
                   <TextBlock x:Name="HollowModBadge" Text="MOD DISPONÍVEL" Foreground="#9CE4ED" FontSize="10" FontWeight="Bold"/>
                   <TextBlock Text="Hollow Knight" FontSize="24" FontWeight="Bold" Margin="0,8,0,0"/>
                   <TextBlock Text="Family Coop" Foreground="#A8B7C5" FontSize="13" Margin="0,4,0,17"/>
@@ -205,9 +215,9 @@
 
           <StackPanel x:Name="RhythmLibraryGame" Visibility="Collapsed" Margin="0,16,0,0">
             <Border Background="#1C1931" BorderBrush="#655384" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
-              <Grid MinHeight="260"><Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Image x:Name="RhythmLibraryCover" Stretch="UniformToFill"/>
-                <StackPanel Grid.Column="1" Margin="24,19" VerticalAlignment="Center">
+              <Grid MinHeight="220">
+                <Image x:Name="RhythmLibraryCover" Visibility="Collapsed"/>
+                <StackPanel Margin="24,19" VerticalAlignment="Center">
                   <TextBlock Text="PULSO EM EQUIPE" Foreground="#6FE4E9" FontSize="11" FontWeight="Bold"/>
                   <TextBlock Text="Rhythm Doctor" FontSize="27" FontWeight="Bold" Margin="0,6,0,0"/>
                   <TextBlock x:Name="RhythmStatus" Text="Localize o jogo para instalar o mod incluído." Foreground="#B9B8D0" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
@@ -226,9 +236,9 @@
 
           <StackPanel x:Name="StardewLibraryGame" Visibility="Collapsed" Margin="0,16,0,0">
             <Border Background="#24242A" BorderBrush="#536E4E" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
-              <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-              <Image x:Name="StardewLibraryCover" Stretch="UniformToFill"/>
-              <StackPanel Grid.Column="1" Margin="24,20">
+              <Grid>
+              <Image x:Name="StardewLibraryCover" Visibility="Collapsed"/>
+              <StackPanel Margin="24,20">
                 <TextBlock Text="VALE EM EQUIPE" Foreground="#A8EEAF" FontSize="11" FontWeight="Bold"/>
                 <TextBlock Text="Stardew Valley" FontSize="27" FontWeight="Bold" Margin="0,6,0,0"/>
                 <TextBlock x:Name="StardewStatus" Foreground="#C5DCC8" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap"/>
@@ -245,9 +255,9 @@
 
           <StackPanel x:Name="LibraryGame" Visibility="Collapsed" Margin="0,16,0,0">
             <Border Background="#17212E" BorderBrush="#2C3B4C" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
-              <Grid Height="250"><Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Image x:Name="LibraryCover" Stretch="UniformToFill"/>
-                <StackPanel Grid.Column="1" Margin="24,20" VerticalAlignment="Center">
+              <Grid MinHeight="210">
+                <Image x:Name="LibraryCover" Visibility="Collapsed"/>
+                <StackPanel Margin="24,20" VerticalAlignment="Center">
                   <TextBlock Text="BattleBlock Theater" FontSize="24" FontWeight="Bold"/>
                   <TextBlock x:Name="BattleModVersion" Text="Campanha coop local" Foreground="#A8B7C5" FontSize="13" Margin="0,4,0,0"/>
                   <TextBlock x:Name="GamePath" Foreground="#8295A5" FontSize="11" TextWrapping="Wrap" Margin="0,11,0,0"/>

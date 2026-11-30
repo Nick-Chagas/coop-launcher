@@ -30,7 +30,27 @@ internal static class StardewMod
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam", "steamapps", "common", "Stardew Valley", "Stardew Valley.exe"),
             @"C:\Program Files\Steam\steamapps\common\Stardew Valley\Stardew Valley.exe"
         };
-        return candidates.FirstOrDefault(Exists);
+        string found = candidates.FirstOrDefault(Exists);
+        if (found != null) return found;
+        foreach (DriveInfo drive in DriveInfo.GetDrives())
+        {
+            try
+            {
+                if (drive.DriveType != DriveType.Fixed || !drive.IsReady) continue;
+                string root = drive.RootDirectory.FullName;
+                string[] onDrive = {
+                    Path.Combine(root, "XboxGames", "Stardew Valley", "Content", "Stardew Valley.exe"),
+                    Path.Combine(root, "SteamLibrary", "steamapps", "common", "Stardew Valley", "Stardew Valley.exe"),
+                    Path.Combine(root, "Steam", "steamapps", "common", "Stardew Valley", "Stardew Valley.exe"),
+                    Path.Combine(root, "Games", "Stardew Valley", "Stardew Valley.exe")
+                };
+                found = onDrive.FirstOrDefault(Exists);
+                if (found != null) return found;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        return null;
     }
 
     internal static string InstalledVersion(string exe)
