@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -124,7 +125,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryStardew").Click += (s, e) => SelectGame("stardew");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.8.4\n\nAdicione um jogo à biblioteca, localize a instalação e instale o mod por lá.",
+            "Coop Launcher 0.8.5\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -137,18 +138,22 @@ internal static class CoopLauncherModern
         hollowOriginalButton.Click += (s, e) => LaunchHollow("original");
         hollowSkinButton.Click += (s, e) => AddHollowSkin();
         hollowUpdateButton.Click += (s, e) => HollowModAction();
+        Find<Button>("HollowDownloadButton").Click += (s, e) => SaveBundledMod("FamilyCoop.dll", "FamilyCoop-0.2.1.dll", "8A36B2AF722DA4DCCA30F9031009EC4903C57B66FE6C99E7AC3EDA4C7394F8E9");
         battleUpdateButton.Click += (s, e) => CheckUpdates(true, false, true);
+        Find<Button>("BattleDownloadButton").Click += (s, e) => SaveBundledMod("BattleBlock-mod.xml", "BattleBlock-mod-1.3.0.xml", "0F8DD00F034B0904B553FA30DE820B9A13FB7BF1882891293B54DDF455643941");
         Find<Button>("HollowChooseButton").Click += (s, e) => ChooseHollow();
         Find<Button>("RhythmAddButton").Click += (s, e) => AddRhythmToLibrary();
         Find<Button>("RhythmChooseButton").Click += (s, e) => ChooseAndInstallRhythm();
         rhythmPrimaryButton.Click += (s, e) => RhythmPrimaryAction();
         rhythmOriginalButton.Click += (s, e) => LaunchRhythm(false);
         rhythmUpdateButton.Click += (s, e) => RhythmModAction();
+        Find<Button>("RhythmDownloadButton").Click += (s, e) => SaveBundledMod("RhythmDoctorBundle.zip", "Pulso-em-Equipe-0.6.2.zip", "969BD5CE499F699546E94CB33E16F79F12FB8E0F7CE6F3BBB9DA8ACD382F25F6");
         Find<Button>("StardewAddButton").Click += (s, e) => AddStardewToLibrary();
         Find<Button>("StardewChooseButton").Click += (s, e) => ChooseStardew();
         stardewPrimaryButton.Click += (s, e) => StardewPrimaryAction();
         stardewOriginalButton.Click += (s, e) => LaunchStardew(false);
         stardewUpdateButton.Click += (s, e) => StardewUpdateAction();
+        Find<Button>("StardewDownloadButton").Click += (s, e) => SaveBundledMod("StardewCoopBundle.zip", "Vale-em-Equipe-0.3.0.zip", "08140770265BF21EDF5DE7492A840DE005632B190B487CADD947C3C543BC9AC0");
         updatesButton.Click += (s, e) => CheckUpdates(true);
         selectedExe = LoadSavedPath();
         if (string.IsNullOrEmpty(selectedExe) || !File.Exists(selectedExe)) selectedExe = DefaultSteamPath();
@@ -176,11 +181,11 @@ internal static class CoopLauncherModern
 
     private static void LoadArtwork()
     {
-        var battleblock = Artwork("BattleBlock-cover.jpg");
+        var battleblock = Artwork("BattleBlock-hero.jpg");
         Find<Image>("ExploreCover").Source = battleblock;
         Find<Image>("LibraryCover").Source = battleblock;
         Find<Image>("GalleryBattleCover").Source = Artwork("BattleBlock-portrait.jpg");
-        var hollow = Artwork("HollowKnight-header.jpg");
+        var hollow = Artwork("HollowKnight-hero.jpg");
         Find<Image>("ExploreHollowHero").Source = hollow;
         Find<Image>("HollowLibraryCover").Source = hollow;
         Find<Image>("GalleryHollowCover").Source = Artwork("HollowKnight-portrait.jpg");
@@ -205,6 +210,47 @@ internal static class CoopLauncherModern
             image.EndInit();
             image.Freeze();
             return image;
+        }
+    }
+
+    private static void SaveBundledMod(string resource, string fileName, string expectedHash)
+    {
+        try
+        {
+            byte[] bytes;
+            using (Stream input = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
+            {
+                if (input == null) throw new InvalidDataException("Arquivo do mod não está incluído no app.");
+                using (var memory = new MemoryStream())
+                {
+                    input.CopyTo(memory);
+                    bytes = memory.ToArray();
+                }
+            }
+            using (var sha = SHA256.Create())
+            {
+                string actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
+                if (!actual.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("O arquivo do mod não passou na verificação SHA-256.");
+            }
+            string extension = Path.GetExtension(fileName);
+            var dialog = new SaveFileDialog
+            {
+                Title = "Baixar mod sem instalar",
+                FileName = fileName,
+                InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"),
+                Filter = "Arquivo do mod (*" + extension + ")|*" + extension + "|Todos os arquivos (*.*)|*.*",
+                DefaultExt = extension,
+                OverwritePrompt = true
+            };
+            if (dialog.ShowDialog(window) != true) return;
+            File.WriteAllBytes(dialog.FileName, bytes);
+            MessageBox.Show(window, "Arquivo salvo em:\n" + dialog.FileName + "\n\nO jogo não foi alterado.",
+                "Mod baixado", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(window, ex.Message, "Baixar mod", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -723,9 +769,9 @@ internal static class CoopLauncherModern
         hollowLibraryGame.Visibility = game == "hollow" ? Visibility.Visible : Visibility.Collapsed;
         rhythmLibraryGame.Visibility = game == "rhythm" ? Visibility.Visible : Visibility.Collapsed;
         stardewLibraryGame.Visibility = game == "stardew" ? Visibility.Visible : Visibility.Collapsed;
-        Find<Image>("GameHeroImage").Source = game == "hollow" ? Artwork("HollowKnight-header.jpg") :
-            game == "battle" ? Artwork("BattleBlock-cover.jpg") :
-            game == "rhythm" ? Artwork("RhythmDoctor-header.jpg") : Artwork("Stardew-hero.jpg");
+        Find<Image>("GameHeroImage").Source = game == "hollow" ? Artwork("HollowKnight-hero.jpg") :
+            game == "battle" ? Artwork("BattleBlock-hero.jpg") :
+            game == "rhythm" ? Artwork("RhythmDoctor-hero.jpg") : Artwork("Stardew-hero.jpg");
         Find<TextBlock>("GameHeroEyebrow").Text = game == "hollow" ? "FAMILY COOP" :
             game == "battle" ? "CAMPANHA COOPERATIVA" : game == "rhythm" ? "PULSO EM EQUIPE" : "VALE EM EQUIPE";
         if (game == "stardew")
