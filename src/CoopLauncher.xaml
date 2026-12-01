@@ -75,7 +75,7 @@
               <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#BDBDC4" FontSize="12" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Coop Launcher 0.8.5" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
+          <TextBlock Text="Coop Launcher 0.8.6" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -138,6 +138,18 @@
             </Grid>
           </Border>
 
+          <Border Background="#17232B" BorderBrush="#3D545D" BorderThickness="1" CornerRadius="16" Margin="0,16,0,0" ClipToBounds="True">
+            <Grid Height="232"><Grid.ColumnDefinitions><ColumnDefinition Width="310"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Image x:Name="ExploreNineSolsCover" Stretch="UniformToFill"/>
+              <StackPanel Grid.Column="1" Margin="26,20" VerticalAlignment="Center">
+                <TextBlock Text="COOP LOCAL · 2 JOGADORES" Foreground="#EAAE7B" FontSize="10" FontWeight="Bold"/>
+                <TextBlock Text="Nine Sols" FontSize="26" FontWeight="Bold" Margin="0,7,0,0"/>
+                <TextBlock Text="Dois guerreiros, controles independentes e progressão compartilhada." Foreground="#C7C9CD" FontSize="13" Margin="0,7,0,17" TextWrapping="Wrap"/>
+                <Button x:Name="NineSolsAddButton" Style="{StaticResource AccentButton}" Content="＋  Adicionar à biblioteca" HorizontalAlignment="Left"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
         </StackPanel>
       </ScrollViewer>
 
@@ -160,6 +172,9 @@
             </Button>
             <Button x:Name="GalleryStardew" Style="{StaticResource GameTile}" Width="172" Margin="0,0,13,13">
               <StackPanel><Image x:Name="GalleryStardewCover" Width="170" Height="255" Stretch="Uniform"/><TextBlock Text="Stardew Valley" FontWeight="SemiBold" Margin="11,10,8,2" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="GalleryStardewState" FontSize="11" Foreground="#A9D144" Margin="11,0,8,11"/></StackPanel>
+            </Button>
+            <Button x:Name="GalleryNineSols" Style="{StaticResource GameTile}" Width="172" Margin="0,0,13,13">
+              <StackPanel><Image x:Name="GalleryNineSolsCover" Width="170" Height="255" Stretch="Uniform"/><TextBlock Text="Nine Sols" FontWeight="SemiBold" Margin="11,10,8,2" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="GalleryNineSolsState" FontSize="11" Foreground="#A9D144" Margin="11,0,8,11"/></StackPanel>
             </Button>
           </WrapPanel>
 
@@ -255,6 +270,27 @@
                   <Button x:Name="StardewChooseButton" Style="{StaticResource SoftButton}" Content="Localizar jogo" Margin="0,0,0,8"/>
                 </WrapPanel>
               </StackPanel></Grid>
+            </Border>
+          </StackPanel>
+
+          <StackPanel x:Name="NineSolsLibraryGame" Visibility="Collapsed" Margin="0,16,0,0">
+            <Border Background="#17232B" BorderBrush="#536C75" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+              <Grid MinHeight="220">
+                <Image x:Name="NineSolsLibraryCover" Visibility="Collapsed"/>
+                <StackPanel Margin="24,20" VerticalAlignment="Center">
+                  <TextBlock Text="COOP LOCAL · PRÉVIA" Foreground="#EAAE7B" FontSize="11" FontWeight="Bold"/>
+                  <TextBlock Text="Nine Sols" FontSize="27" FontWeight="Bold" Margin="0,6,0,0"/>
+                  <TextBlock x:Name="NineSolsStatus" Foreground="#C7C9CD" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="NineSolsGamePath" Foreground="#A5BBC2" FontSize="11" Margin="0,7,0,15" TextWrapping="Wrap"/>
+                  <WrapPanel>
+                    <Button x:Name="NineSolsPrimaryButton" Style="{StaticResource AccentButton}" Content="↓  Instalar mod" Margin="0,0,8,8"/>
+                    <Button x:Name="NineSolsOriginalButton" Style="{StaticResource ModeButton}" Content="▶  Jogar sem mod" Margin="0,0,8,8"/>
+                    <Button x:Name="NineSolsUpdateButton" Style="{StaticResource SoftButton}" Content="↻  Reinstalar mod" Margin="0,0,8,8"/>
+                    <Button x:Name="NineSolsDownloadButton" Style="{StaticResource SoftButton}" Content="↓  Baixar mod" Margin="0,0,8,8"/>
+                    <Button x:Name="NineSolsChooseButton" Style="{StaticResource SoftButton}" Content="Localizar jogo" Margin="0,0,0,8"/>
+                  </WrapPanel>
+                </StackPanel>
+              </Grid>
             </Border>
           </StackPanel>
 

@@ -29,11 +29,15 @@ internal sealed class UpdateManifest
     public string stardewVersion { get; set; }
     public string stardewUrl { get; set; }
     public string stardewSha256 { get; set; }
+    public string nineSolsVersion { get; set; }
+    public string nineSolsUrl { get; set; }
+    public string nineSolsSha256 { get; set; }
+    public string nineSolsPluginSha256 { get; set; }
 }
 
 internal static class CoopUpdates
 {
-    internal const string LauncherVersion = "0.8.5";
+    internal const string LauncherVersion = "0.8.6";
     private const string ManifestUrl = "https://nick-chagas.github.io/coop-launcher/updates-v3.json";
 
     internal static UpdateManifest FetchManifest()
@@ -243,6 +247,18 @@ internal static class CoopUpdates
             throw new InvalidDataException("Pacote Stardew inválido no manifesto.");
         string downloaded = DownloadVerified(manifest.stardewUrl, manifest.stardewSha256);
         try { StardewMod.Install(exe, File.ReadAllBytes(downloaded)); }
+        finally { File.Delete(downloaded); }
+    }
+
+    internal static void UpdateNineSols(UpdateManifest manifest, string exe)
+    {
+        if (!ValidAsset(manifest.nineSolsUrl, manifest.nineSolsSha256) ||
+            !Regex.IsMatch(manifest.nineSolsPluginSha256 ?? "", "^[a-fA-F0-9]{64}$") ||
+            !IsNewer(manifest.nineSolsVersion, "0.0.0"))
+            throw new InvalidDataException("Pacote Nine Sols inválido no manifesto.");
+        string downloaded = DownloadVerified(manifest.nineSolsUrl, manifest.nineSolsSha256);
+        try { NineSolsMod.Install(exe, File.ReadAllBytes(downloaded), manifest.nineSolsSha256,
+            manifest.nineSolsPluginSha256, manifest.nineSolsVersion); }
         finally { File.Delete(downloaded); }
     }
 

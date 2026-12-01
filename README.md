@@ -1,6 +1,13 @@
 # Coop Launcher
 
-Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor e Stardew Valley.
+Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor, Stardew Valley e Nine Sols.
+
+## Versão 0.8.6
+
+- Nine Sols entrou na biblioteca com detecção do Game Pass PC, escolha manual de `NineSols.exe`, instalação do mod incluído, jogo original sem mod e atualização do pacote pelo servidor. O mod 0.1.3 é uma **prévia** para dois controles no mesmo PC.
+- O jogador 2 tem roupa vermelha, vida e foco próprios, escolha de controle e jades equipados separadamente. Desbloqueios e upgrades da campanha são compartilhados. F8 ou LB+RB+Y abre a escolha do controle principal; o segundo entra com A. F10 ou LB+RB+X no controle 2 abre os jades. Uma carga de ressurreição volta em checkpoints.
+- Os testes automáticos confirmaram dois controles independentes, HUD duplicado, menu bloqueando entradas do jogo, jade isolado, carregamento de build salva, sincronização do valor base de upgrades e ressurreição. Inimigos, câmera, cutscenes, transições e campanha longa ainda precisam de validação com jogadores; por isso a etiqueta prévia permanece.
+- O pacote inclui BepInEx 5.4.23.6 e o aviso de licença correspondente. A arte de Nine Sols usada no cartão veio do projeto NineSols-Multiplayer, sob licença MIT (`src/NineSols-art-LICENSE.md`).
 
 ## Versão 0.8.5
 
