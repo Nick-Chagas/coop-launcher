@@ -31,7 +31,9 @@ internal static class NineSolsMod
                     Path.Combine(root, "XboxGames", "Nine Sols", "Content", "NineSols.exe"),
                     Path.Combine(root, "SteamLibrary", "steamapps", "common", "Nine Sols", "NineSols.exe"),
                     Path.Combine(root, "Program Files (x86)", "Steam", "steamapps", "common", "Nine Sols", "NineSols.exe"),
-                    Path.Combine(root, "Games", "Nine Sols", "NineSols.exe")
+                    Path.Combine(root, "Games", "Nine Sols", "NineSols.exe"),
+                    Path.Combine(root, "Hydra", "Nine Sols", "NineSols.exe"),
+                    Path.Combine(root, "Hydra", "Games", "Nine Sols", "NineSols.exe")
                 };
                 var found = paths.FirstOrDefault(Exists);
                 if (found != null) return found;
@@ -62,6 +64,20 @@ internal static class NineSolsMod
         return "outra versão";
     }
 
+    internal static bool LoadedSuccessfully(string exe)
+    {
+        if (InstalledVersion(exe) == "0.0.0") return false;
+        try
+        {
+            var root = Path.GetDirectoryName(exe);
+            var log = Path.Combine(root, "BepInEx", "LogOutput.log");
+            var plugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
+            return File.Exists(log) && File.GetLastWriteTimeUtc(log) >= File.GetLastWriteTimeUtc(plugin) &&
+                File.ReadAllText(log).Contains("Cooperativo local iniciado.");
+        }
+        catch { return false; }
+    }
+
     internal static void InstallBundled(string exe)
     {
         using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("NineSolsCoop.zip"))
@@ -83,6 +99,7 @@ internal static class NineSolsMod
         if (!Hash(bytes).Equals(bundleHash, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("O pacote Nine Sols não passou na verificação SHA-256.");
         var root = Path.GetDirectoryName(exe);
+        VerifyWritable(root);
         using (var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
         {
             var plugin = archive.GetEntry("BepInEx/plugins/LocalCoopPrototype.dll");
@@ -95,17 +112,6 @@ internal static class NineSolsMod
                 if (!Hash(output.ToArray()).Equals(pluginHash, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("Plugin Nine Sols não corresponde ao pacote.");
             }
-            var existingLoader = Path.Combine(root, "winhttp.dll");
-            if (File.Exists(existingLoader))
-            {
-                using (var input = loader.Open())
-                using (var output = new MemoryStream())
-                {
-                    input.CopyTo(output);
-                    if (Hash(File.ReadAllBytes(existingLoader)) != Hash(output.ToArray()))
-                        throw new InvalidOperationException("Outro loader winhttp.dll já está instalado. A instalação foi preservada.");
-                }
-            }
             var absoluteRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             foreach (var entry in archive.Entries)
             {
@@ -113,12 +119,21 @@ internal static class NineSolsMod
                 var target = Path.GetFullPath(Path.Combine(root, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
                 if (!target.StartsWith(absoluteRoot, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("Caminho inválido no pacote Nine Sols.");
-                // Keep settings and existing loader files from another BepInEx installation.
-                if (File.Exists(target) && !entry.FullName.Equals("BepInEx/plugins/LocalCoopPrototype.dll", StringComparison.OrdinalIgnoreCase))
-                    continue;
                 Directory.CreateDirectory(Path.GetDirectoryName(target));
                 using (var input = entry.Open())
-                using (var output = File.Create(target)) input.CopyTo(output);
+                using (var output = new MemoryStream())
+                {
+                    input.CopyTo(output);
+                    var content = output.ToArray();
+                    if (File.Exists(target))
+                    {
+                        if (Hash(File.ReadAllBytes(target)) == Hash(content)) continue;
+                        // Preserve a previous loader or configuration so another mod setup can be restored.
+                        var backup = target + ".cooplauncher.previous";
+                        if (!File.Exists(backup)) File.Copy(target, backup);
+                    }
+                    File.WriteAllBytes(target, content);
+                }
             }
         }
         var installedPlugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
@@ -128,14 +143,45 @@ internal static class NineSolsMod
             version + "|" + pluginHash);
     }
 
+    private static void VerifyWritable(string root)
+    {
+        var probe = Path.Combine(root, ".cooplauncher-write-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            throw new UnauthorizedAccessException("A pasta do Nine Sols está protegida: " + root +
+                ". No Xbox, escolha uma instalação em pasta modificável. Se usar outra instalação, selecione o NineSols.exe dessa pasta no Coop Launcher.", ex);
+        }
+        catch (IOException ex)
+        {
+            throw new IOException("Não foi possível escrever na pasta do Nine Sols: " + root +
+                ". Escolha o NineSols.exe da instalação que você realmente abre.", ex);
+        }
+    }
+
     internal static void Launch(string exe, bool withMod)
     {
         if (!Exists(exe)) throw new FileNotFoundException("Nine Sols não foi localizado.");
         if (withMod && InstalledVersion(exe) == "0.0.0")
             throw new FileNotFoundException("Instale o mod antes de jogar em dupla.");
-        var info = new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = false };
+        var info = new ProcessStartInfo(exe) { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = withMod };
         if (!withMod) info.EnvironmentVariables["DOORSTOP_DISABLE"] = "1";
         Process.Start(info);
+    }
+
+    internal static string RunningExecutable()
+    {
+        foreach (var process in Process.GetProcessesByName("NineSols"))
+        {
+            try { return process.MainModule.FileName; }
+            catch { }
+            finally { process.Dispose(); }
+        }
+        return null;
     }
 
     private static string Hash(byte[] bytes)
