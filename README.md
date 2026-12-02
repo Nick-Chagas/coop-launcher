@@ -2,6 +2,11 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor, Stardew Valley e Nine Sols.
 
+## Versão 0.8.8
+
+- Nine Sols preserva o caminho escolhido mesmo quando a pasta deixa de passar na validação; a página agora mostra o caminho e o arquivo ausente. A navegação não troca mais o executável salvo por uma detecção automática.
+- O botão Atualizar mod baixa o pacote do manifesto público, verifica os hashes e instala BepInEx e o plugin na instalação escolhida. Teste em uma pasta simulada confirmou o carregador, o núcleo e o plugin.
+
 ## Versão 0.8.7
 
 - Nine Sols instala BepInEx e o plugin automaticamente ao selecionar o executável. Reinstalar mod repõe o pacote incluído no app, preservando arquivos anteriores com sufixo `.cooplauncher.previous`.

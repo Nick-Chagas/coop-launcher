@@ -130,7 +130,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryNineSols").Click += (s, e) => SelectGame("ninesols");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.8.7\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
+            "Coop Launcher 0.8.8\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -163,7 +163,7 @@ internal static class CoopLauncherModern
         Find<Button>("NineSolsChooseButton").Click += (s, e) => ChooseNineSols();
         Find<Button>("NineSolsPrimaryButton").Click += (s, e) => NineSolsPrimaryAction();
         Find<Button>("NineSolsOriginalButton").Click += (s, e) => LaunchNineSols(false);
-        Find<Button>("NineSolsUpdateButton").Click += (s, e) => NineSolsInstall();
+        Find<Button>("NineSolsUpdateButton").Click += (s, e) => NineSolsUpdateAction();
         Find<Button>("NineSolsDownloadButton").Click += (s, e) => SaveBundledMod("NineSolsCoop.zip", "NineSolsCoop-0.1.3-preview-r2.zip", NineSolsMod.BundleHash);
         updatesButton.Click += (s, e) => CheckUpdates(true);
         selectedExe = LoadSavedPath();
@@ -322,7 +322,7 @@ internal static class CoopLauncherModern
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
                     stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
-                    Find<Button>("NineSolsUpdateButton").IsEnabled = NineSolsMod.Exists(nineSolsExe);
+                    Find<Button>("NineSolsUpdateButton").IsEnabled = true;
                     bool appUpdate = !familyOnly && !battleOnly && CoopUpdates.IsNewer(manifest.launcherVersion, CoopUpdates.LauncherVersion) && CoopUpdates.ValidAsset(manifest.launcherUrl, manifest.launcherSha256);
                     bool modUpdate = !battleOnly && HollowGameExists() && HollowModPresent() &&
                         CoopUpdates.ValidAsset(manifest.familyFullUrl, manifest.familyFullSha256) &&
@@ -390,7 +390,7 @@ internal static class CoopLauncherModern
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
                     stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
-                    Find<Button>("NineSolsUpdateButton").IsEnabled = NineSolsMod.Exists(nineSolsExe);
+                    Find<Button>("NineSolsUpdateButton").IsEnabled = true;
                     RefreshRhythm();
                     updatesStatus.Text = installedBundledRhythm ? "Mod Rhythm Doctor instalado; servidor indisponível" : "Sem conexão com o servidor";
                     if (manual) MessageBox.Show(window, ex.Message, "Verificar atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -421,7 +421,7 @@ internal static class CoopLauncherModern
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
                     stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
-                    Find<Button>("NineSolsUpdateButton").IsEnabled = NineSolsMod.Exists(nineSolsExe);
+                    Find<Button>("NineSolsUpdateButton").IsEnabled = true;
                     Refresh();
                     MessageBox.Show(window, "Pacote instalado. Abra o jogo para usar a versão nova.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
                 }));
@@ -435,7 +435,7 @@ internal static class CoopLauncherModern
                     battleUpdateButton.IsEnabled = true;
                     rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
                     stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
-                    Find<Button>("NineSolsUpdateButton").IsEnabled = NineSolsMod.Exists(nineSolsExe);
+                    Find<Button>("NineSolsUpdateButton").IsEnabled = true;
                     updatesStatus.Text = "Falha na atualização";
                     if (selectedGame == "ninesols")
                     {
@@ -785,28 +785,59 @@ internal static class CoopLauncherModern
             if (File.Exists(saved))
             {
                 var path = File.ReadAllText(saved).Trim();
-                if (NineSolsMod.Exists(path)) return path;
+                if (!String.IsNullOrWhiteSpace(path)) return path;
             }
         }
         catch { }
         return NineSolsMod.FindInstalledGame();
     }
 
+    private static void SaveNineSolsPath(string path)
+    {
+        nineSolsExe = path;
+        Directory.CreateDirectory(ConfigDirectory());
+        File.WriteAllText(Path.Combine(ConfigDirectory(), "ninesols.path"), path);
+        File.WriteAllText(Path.Combine(ConfigDirectory(), "ninesols.added"), "1");
+        nineSolsAdded = true;
+    }
+
+    private static bool RecoverNineSolsPath()
+    {
+        if (NineSolsMod.Exists(nineSolsExe)) return true;
+        string running = NineSolsMod.RunningExecutable();
+        if (NineSolsMod.Exists(running))
+        {
+            SaveNineSolsPath(running);
+            Refresh();
+            return true;
+        }
+        if (!String.IsNullOrWhiteSpace(nineSolsExe)) return false;
+        string detected = NineSolsMod.FindInstalledGame();
+        if (NineSolsMod.Exists(detected))
+        {
+            SaveNineSolsPath(detected);
+            Refresh();
+            return true;
+        }
+        return false;
+    }
+
     private static void ChooseNineSols()
     {
         var dialog = new OpenFileDialog { Title = "Escolha NineSols.exe", Filter = "Nine Sols (NineSols.exe)|NineSols.exe|Executáveis (*.exe)|*.exe" };
         if (dialog.ShowDialog(window) != true) return;
-        if (!NineSolsMod.Exists(dialog.FileName))
+        if (!NineSolsMod.IsSelectedExecutable(dialog.FileName))
         {
             MessageBox.Show(window, "Selecione NineSols.exe da pasta do jogo.", "Nine Sols", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        nineSolsExe = dialog.FileName;
-        Directory.CreateDirectory(ConfigDirectory());
-        File.WriteAllText(Path.Combine(ConfigDirectory(), "ninesols.path"), nineSolsExe);
-        File.WriteAllText(Path.Combine(ConfigDirectory(), "ninesols.added"), "1");
-        nineSolsAdded = true;
+        SaveNineSolsPath(dialog.FileName);
         Refresh();
+        if (!NineSolsMod.Exists(nineSolsExe))
+        {
+            MessageBox.Show(window, NineSolsMod.ExplainInvalidPath(nineSolsExe), "Nine Sols", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
         if (NineSolsMod.InstalledVersion(nineSolsExe) != NineSolsMod.Version ||
             !NineSolsMod.LoadedSuccessfully(nineSolsExe))
             NineSolsInstall();
@@ -817,7 +848,7 @@ internal static class CoopLauncherModern
         Directory.CreateDirectory(ConfigDirectory());
         File.WriteAllText(Path.Combine(ConfigDirectory(), "ninesols.added"), "1");
         nineSolsAdded = true;
-        if (!NineSolsMod.Exists(nineSolsExe)) nineSolsExe = NineSolsMod.FindInstalledGame();
+        if (String.IsNullOrWhiteSpace(nineSolsExe)) nineSolsExe = NineSolsMod.FindInstalledGame();
         Refresh();
         ShowLibrary();
         SelectGame("ninesols");
@@ -831,8 +862,8 @@ internal static class CoopLauncherModern
         string version = NineSolsMod.InstalledVersion(nineSolsExe);
         nineSolsLibraryGame.Visibility = selectedGame == "ninesols" ? Visibility.Visible : Visibility.Collapsed;
         Find<Button>("NineSolsAddButton").Content = nineSolsAdded ? "Abrir na biblioteca" : "＋  Adicionar à biblioteca";
-        Find<TextBlock>("NineSolsGamePath").Text = found ? nineSolsExe : "Jogo ainda não localizado";
-        Find<TextBlock>("NineSolsStatus").Text = !found ? "Escolha o NineSols.exe; o mod será instalado nessa pasta." :
+        Find<TextBlock>("NineSolsGamePath").Text = String.IsNullOrWhiteSpace(nineSolsExe) ? "Jogo ainda não localizado" : nineSolsExe;
+        Find<TextBlock>("NineSolsStatus").Text = !found ? NineSolsMod.ExplainInvalidPath(nineSolsExe) :
             version == "0.0.0" ? "Jogo encontrado. Instale o mod para entrar com o segundo controle." :
             NineSolsMod.LoadedSuccessfully(nineSolsExe) ? "Mod carregado pelo jogo. Dois controles prontos." :
             "Arquivos instalados, mas o carregamento ainda não foi confirmado. Abra o jogo pelo botão Jogar em dupla.";
@@ -840,21 +871,51 @@ internal static class CoopLauncherModern
             version == "0.0.0" || version == "outra versão" ? "↓  Instalar mod" : "▶  Jogar em dupla";
         Find<Button>("NineSolsOriginalButton").IsEnabled = found;
         Find<Button>("NineSolsPrimaryButton").IsEnabled = true;
-        Find<Button>("NineSolsUpdateButton").IsEnabled = found;
-        Find<Button>("NineSolsChooseButton").Content = found ? "Trocar executável" : "Localizar e instalar";
+        Find<Button>("NineSolsUpdateButton").IsEnabled = true;
+        Find<Button>("NineSolsChooseButton").Content = !String.IsNullOrWhiteSpace(nineSolsExe) ? "Trocar executável" : "Localizar e instalar";
     }
 
     private static void NineSolsInstall()
     {
-        if (!NineSolsMod.Exists(nineSolsExe)) { ChooseNineSols(); return; }
+        if (!RecoverNineSolsPath())
+        {
+            if (String.IsNullOrWhiteSpace(nineSolsExe)) { ChooseNineSols(); return; }
+            Find<TextBlock>("NineSolsStatus").Text = NineSolsMod.ExplainInvalidPath(nineSolsExe);
+            return;
+        }
+        string selected = nineSolsExe;
         Find<TextBlock>("NineSolsStatus").Text = "Instalando BepInEx e o mod nesta pasta...";
         Find<Button>("NineSolsPrimaryButton").IsEnabled = false;
-        InstallUpdate(() => NineSolsMod.InstallBundled(nineSolsExe));
+        InstallUpdate(() => NineSolsMod.InstallBundled(selected));
+    }
+
+    private static void NineSolsUpdateAction()
+    {
+        if (!RecoverNineSolsPath())
+        {
+            if (String.IsNullOrWhiteSpace(nineSolsExe)) { ChooseNineSols(); return; }
+            Find<TextBlock>("NineSolsStatus").Text = NineSolsMod.ExplainInvalidPath(nineSolsExe);
+            return;
+        }
+        string selected = nineSolsExe;
+        Find<TextBlock>("NineSolsStatus").Text = "Baixando e verificando a versão publicada do mod...";
+        InstallUpdate(() =>
+        {
+            UpdateManifest manifest = CoopUpdates.FetchManifest();
+            if (!CoopUpdates.ValidAsset(manifest.nineSolsUrl, manifest.nineSolsSha256))
+                throw new InvalidDataException("O servidor não publicou um pacote válido do Nine Sols.");
+            CoopUpdates.UpdateNineSols(manifest, selected);
+        });
     }
 
     private static void NineSolsPrimaryAction()
     {
-        if (!NineSolsMod.Exists(nineSolsExe)) { ChooseNineSols(); return; }
+        if (!NineSolsMod.Exists(nineSolsExe))
+        {
+            if (String.IsNullOrWhiteSpace(nineSolsExe)) ChooseNineSols();
+            else Find<TextBlock>("NineSolsStatus").Text = NineSolsMod.ExplainInvalidPath(nineSolsExe);
+            return;
+        }
         if (NineSolsMod.InstalledVersion(nineSolsExe) == "0.0.0" ||
             NineSolsMod.InstalledVersion(nineSolsExe) == "outra versão") NineSolsInstall();
         else LaunchNineSols(true);
@@ -880,7 +941,7 @@ internal static class CoopLauncherModern
                         MessageBox.Show(window,
                             "O jogo abriu sem carregar o mod.\n\nExecutável escolhido: " + selected +
                             (String.IsNullOrEmpty(running) ? "" : "\nJogo em execução: " + running) +
-                            "\n\nUse Trocar executável para selecionar o NineSols.exe da instalação que realmente abriu. O app reinstalará o mod nessa pasta.",
+                            "\n\nUse Trocar executável para selecionar o NineSols.exe da instalação que realmente abriu. O app instalará o mod nessa pasta.",
                             "Nine Sols: mod não carregado", MessageBoxButton.OK, MessageBoxImage.Warning);
                     }));
                 });
@@ -907,7 +968,7 @@ internal static class CoopLauncherModern
     {
         selectedGame = game;
         if (game == "stardew" && !StardewMod.Exists(stardewExe)) stardewExe = StardewMod.FindInstalledGame();
-        if (game == "ninesols" && !NineSolsMod.Exists(nineSolsExe)) nineSolsExe = NineSolsMod.FindInstalledGame();
+        if (game == "ninesols" && String.IsNullOrWhiteSpace(nineSolsExe)) nineSolsExe = NineSolsMod.FindInstalledGame();
         Find<FrameworkElement>("LibraryOverview").Visibility = Visibility.Collapsed;
         Find<FrameworkElement>("GameDetailPanel").Visibility = Visibility.Visible;
         string title = game == "hollow" ? "Hollow Knight" : game == "battle" ? "BattleBlock Theater" :

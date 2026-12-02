@@ -19,6 +19,21 @@ internal static class NineSolsMod
             File.Exists(Path.Combine(Path.GetDirectoryName(exe), "NineSols_Data", "Managed", "Assembly-CSharp.dll"));
     }
 
+    internal static bool IsSelectedExecutable(string exe)
+    {
+        return !String.IsNullOrWhiteSpace(exe) && File.Exists(exe) &&
+            Path.GetFileName(exe).Equals("NineSols.exe", StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static string ExplainInvalidPath(string exe)
+    {
+        if (String.IsNullOrWhiteSpace(exe)) return "Nenhum executável do Nine Sols foi escolhido.";
+        if (!File.Exists(exe)) return "O executável escolhido não existe mais: " + exe;
+        if (!Path.GetFileName(exe).Equals("NineSols.exe", StringComparison.OrdinalIgnoreCase))
+            return "O arquivo escolhido não é NineSols.exe: " + exe;
+        return "NineSols.exe foi encontrado, mas falta NineSols_Data\\Managed\\Assembly-CSharp.dll na mesma instalação: " + exe;
+    }
+
     internal static string FindInstalledGame()
     {
         foreach (var drive in DriveInfo.GetDrives())
@@ -93,7 +108,7 @@ internal static class NineSolsMod
 
     internal static void Install(string exe, byte[] bytes, string bundleHash, string pluginHash, string version)
     {
-        if (!Exists(exe)) throw new FileNotFoundException("Localize NineSols.exe antes de instalar o mod.");
+        if (!Exists(exe)) throw new FileNotFoundException(ExplainInvalidPath(exe));
         if (Process.GetProcessesByName("NineSols").Length != 0)
             throw new InvalidOperationException("Feche Nine Sols antes de instalar ou atualizar o mod.");
         if (!Hash(bytes).Equals(bundleHash, StringComparison.OrdinalIgnoreCase))

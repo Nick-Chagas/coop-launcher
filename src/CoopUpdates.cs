@@ -37,7 +37,7 @@ internal sealed class UpdateManifest
 
 internal static class CoopUpdates
 {
-    internal const string LauncherVersion = "0.8.7";
+    internal const string LauncherVersion = "0.8.8";
     private const string ManifestUrl = "https://nick-chagas.github.io/coop-launcher/updates-v3.json";
 
     internal static UpdateManifest FetchManifest()
