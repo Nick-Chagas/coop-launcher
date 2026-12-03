@@ -75,7 +75,7 @@
               <TextBlock Text="Escolha um jogo na biblioteca." TextWrapping="Wrap" Foreground="#BDBDC4" FontSize="12" Margin="0,7,0,0"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Coop Launcher 0.8.8" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
+          <TextBlock Text="Coop Launcher 0.8.9" Foreground="#8D8D93" FontSize="11" Margin="9,0,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -288,6 +288,7 @@
                     <Button x:Name="NineSolsUpdateButton" Style="{StaticResource SoftButton}" Content="↻  Atualizar mod" Margin="0,0,8,8"/>
                     <Button x:Name="NineSolsDownloadButton" Style="{StaticResource SoftButton}" Content="↓  Baixar mod" Margin="0,0,8,8"/>
                     <Button x:Name="NineSolsChooseButton" Style="{StaticResource SoftButton}" Content="Localizar jogo" Margin="0,0,0,8"/>
+                    <Button x:Name="NineSolsDiagnosticButton" Style="{StaticResource SoftButton}" Content="Copiar diagnóstico" Margin="8,0,0,8"/>
                   </WrapPanel>
                 </StackPanel>
               </Grid>

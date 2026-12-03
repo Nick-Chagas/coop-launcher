@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text;
 
 internal static class NineSolsMod
 {
@@ -91,6 +92,58 @@ internal static class NineSolsMod
                 File.ReadAllText(log).Contains("Cooperativo local iniciado.");
         }
         catch { return false; }
+    }
+
+    internal static bool LoadedSince(string exe, DateTime startedUtc)
+    {
+        if (!LoadedSuccessfully(exe)) return false;
+        try
+        {
+            string log = Path.Combine(Path.GetDirectoryName(exe), "BepInEx", "LogOutput.log");
+            return File.GetLastWriteTimeUtc(log) >= startedUtc.AddSeconds(-2);
+        }
+        catch { return false; }
+    }
+
+    internal static string DiagnosticReport(string exe)
+    {
+        var report = new StringBuilder();
+        report.AppendLine("Nine Sols / Coop Launcher");
+        report.AppendLine("Executável escolhido: " + (String.IsNullOrWhiteSpace(exe) ? "nenhum" : exe));
+        report.AppendLine("Instalação válida: " + Exists(exe));
+        if (!Exists(exe)) report.AppendLine("Problema: " + ExplainInvalidPath(exe));
+        string running = RunningExecutable();
+        report.AppendLine("Jogo em execução: " + (String.IsNullOrEmpty(running) ? "não detectado" : running));
+        if (String.IsNullOrWhiteSpace(exe) || !Directory.Exists(Path.GetDirectoryName(exe))) return report.ToString();
+        string root = Path.GetDirectoryName(exe);
+        string loader = Path.Combine(root, "winhttp.dll");
+        string alternative = Path.Combine(root, "version.dll");
+        string plugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
+        string log = Path.Combine(root, "BepInEx", "LogOutput.log");
+        report.AppendLine("winhttp.dll: " + File.Exists(loader));
+        report.AppendLine("winhttp.dll anterior: " + File.Exists(loader + ".cooplauncher.previous"));
+        report.AppendLine("version.dll: " + File.Exists(alternative));
+        report.AppendLine("BepInEx.Preloader.dll: " + File.Exists(Path.Combine(root, "BepInEx", "core", "BepInEx.Preloader.dll")));
+        report.AppendLine("Plugin: " + File.Exists(plugin));
+        report.AppendLine("Versão instalada: " + InstalledVersion(exe));
+        report.AppendLine("LogOutput.log: " + File.Exists(log));
+        report.AppendLine("output_log.txt: " + File.Exists(Path.Combine(root, "output_log.txt")));
+        report.AppendLine("DOORSTOP_DISABLE no Windows: " + (Environment.GetEnvironmentVariable("DOORSTOP_DISABLE") ?? "não definido"));
+        if (File.Exists(log))
+        {
+            try
+            {
+                report.AppendLine("Últimas mensagens relevantes:");
+                foreach (string line in File.ReadAllLines(log).Reverse()
+                    .Where(line => line.IndexOf("error", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        line.IndexOf("exception", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        line.IndexOf("Local Coop", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        line.IndexOf("LocalCoop", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Take(12).Reverse()) report.AppendLine(line.Length > 250 ? line.Substring(0, 250) : line);
+            }
+            catch (Exception ex) { report.AppendLine("Não foi possível ler o log: " + ex.Message); }
+        }
+        return report.ToString();
     }
 
     internal static void InstallBundled(string exe)
