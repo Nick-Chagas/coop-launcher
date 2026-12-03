@@ -2,6 +2,12 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor, Stardew Valley e Nine Sols.
 
+## Versão 0.9.0
+
+- Jogar sem mod agora permite localizar o executável nos cinco jogos. Rhythm Doctor desativa o carregador de mods nessa abertura; BattleBlock restaura o executável original antes de iniciar; Hollow Knight valida os backups necessários.
+- Atualizar mod em cada página baixa o pacote publicado, verifica o SHA-256 e aplica ou repara os arquivos. A aba Atualizações informa versões disponíveis sem bloquear os botões dos jogos.
+- Biblioteca e páginas reorganizadas, com capa vertical e banner oficiais de Nine Sols. Testes em instalações simuladas cobriram os cinco downloads e a abertura dos executáveis originais; cada instalação real ainda precisa ser conferida no próprio PC.
+
 ## Versão 0.8.9
 
 - Nine Sols confirma o carregamento do mod no log da sessão atual. A atualização informa que copiou arquivos e pede para abrir o jogo para validar.

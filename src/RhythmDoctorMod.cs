@@ -211,8 +211,10 @@ internal static class RhythmDoctorMod
         if (!Exists(exe)) throw new FileNotFoundException("Localize Rhythm Doctor.exe.");
         string version = InstalledVersion(exe);
         if (withMod && (version == "0.0.0" || version == "outra versão")) InstallBundled(exe);
-        if (InstalledVersion(exe) != "0.0.0") Set(exe, "Coop", "Enabled", withMod ? "true" : "false");
-        Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = Root(exe) });
+        if (withMod && InstalledVersion(exe) != "0.0.0") Set(exe, "Coop", "Enabled", "true");
+        var start = new ProcessStartInfo(exe) { WorkingDirectory = Root(exe), UseShellExecute = withMod };
+        if (!withMod) start.EnvironmentVariables["DOORSTOP_DISABLE"] = "1";
+        if (Process.Start(start) == null) throw new InvalidOperationException("O Rhythm Doctor não iniciou.");
     }
 
     private static void EnsureStopped(string exe)

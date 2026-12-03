@@ -130,7 +130,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryNineSols").Click += (s, e) => SelectGame("ninesols");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.8.9\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
+            "Coop Launcher 0.9.0\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -144,7 +144,7 @@ internal static class CoopLauncherModern
         hollowSkinButton.Click += (s, e) => AddHollowSkin();
         hollowUpdateButton.Click += (s, e) => HollowModAction();
         Find<Button>("HollowDownloadButton").Click += (s, e) => SaveBundledMod("FamilyCoop.dll", "FamilyCoop-0.2.1.dll", "8A36B2AF722DA4DCCA30F9031009EC4903C57B66FE6C99E7AC3EDA4C7394F8E9");
-        battleUpdateButton.Click += (s, e) => CheckUpdates(true, false, true);
+        battleUpdateButton.Click += (s, e) => BattleModAction();
         Find<Button>("BattleDownloadButton").Click += (s, e) => SaveBundledMod("BattleBlock-mod.xml", "BattleBlock-mod-1.3.0.xml", "0F8DD00F034B0904B553FA30DE820B9A13FB7BF1882891293B54DDF455643941");
         Find<Button>("HollowChooseButton").Click += (s, e) => ChooseHollow();
         Find<Button>("RhythmAddButton").Click += (s, e) => AddRhythmToLibrary();
@@ -210,9 +210,9 @@ internal static class CoopLauncherModern
         Find<Image>("ExploreStardewHero").Source = Artwork("Stardew-hero.jpg");
         Find<Image>("StardewLibraryCover").Source = Artwork("Stardew-hero.jpg");
         Find<Image>("GalleryStardewCover").Source = Artwork("Stardew-portrait.jpg");
-        Find<Image>("ExploreNineSolsCover").Source = Artwork("NineSols-art.png");
-        Find<Image>("NineSolsLibraryCover").Source = Artwork("NineSols-art.png");
-        Find<Image>("GalleryNineSolsCover").Source = Artwork("NineSols-art.png");
+        Find<Image>("ExploreNineSolsCover").Source = Artwork("NineSols-hero.jpg");
+        Find<Image>("NineSolsLibraryCover").Source = Artwork("NineSols-hero.jpg");
+        Find<Image>("GalleryNineSolsCover").Source = Artwork("NineSols-portrait.jpg");
     }
 
     private static BitmapImage Artwork(string resource)
@@ -276,110 +276,49 @@ internal static class CoopLauncherModern
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CoopLauncher");
     }
 
-    private static void CheckUpdates(bool manual, bool familyOnly = false, bool battleOnly = false)
+    private static void CheckUpdates(bool manual)
     {
-        if (!RhythmDoctorMod.Exists(rhythmExe)) rhythmExe = LoadRhythmPath();
-        RefreshRhythm();
-        if (familyOnly && !HollowGameExists())
-        {
-            MessageBox.Show(window, "Localize primeiro o Hollow Knight.", "Atualizar Family Coop", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (battleOnly && (string.IsNullOrEmpty(selectedExe) || !File.Exists(selectedExe)))
-        {
-            MessageBox.Show(window, "Localize primeiro o BattleBlock Theater.", "Atualizar mod", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
         updatesButton.IsEnabled = false;
-        hollowUpdateButton.IsEnabled = false;
-        battleUpdateButton.IsEnabled = false;
-        rhythmUpdateButton.IsEnabled = false;
-        stardewUpdateButton.IsEnabled = false;
-        Find<Button>("NineSolsUpdateButton").IsEnabled = false;
-        updatesStatus.Text = "Buscando versões...";
+        updatesStatus.Text = "Verificando versões publicadas...";
         System.Threading.Tasks.Task.Run(() =>
         {
-            bool installedBundledRhythm = false;
-            string localRhythmError = null;
             try
             {
-                if (!familyOnly && !battleOnly && RhythmDoctorMod.Exists(rhythmExe))
-                {
-                    string localVersion = RhythmDoctorMod.InstalledVersion(rhythmExe);
-                    if (localVersion == "0.0.0" ||
-                        (localVersion != "outra versão" && CoopUpdates.IsNewer(RhythmDoctorMod.Version, localVersion)))
-                    {
-                        try { RhythmDoctorMod.InstallBundled(rhythmExe); installedBundledRhythm = true; }
-                        catch (Exception ex) { localRhythmError = ex.Message; }
-                    }
-                }
                 UpdateManifest manifest = CoopUpdates.FetchManifest();
                 window.Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    if (!RhythmDoctorMod.Exists(rhythmExe)) rhythmExe = LoadRhythmPath();
-                    RefreshRhythm();
                     updatesButton.IsEnabled = true;
-                    hollowUpdateButton.IsEnabled = true;
-                    battleUpdateButton.IsEnabled = true;
-                    rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
-                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
-                    Find<Button>("NineSolsUpdateButton").IsEnabled = true;
-                    bool appUpdate = !familyOnly && !battleOnly && CoopUpdates.IsNewer(manifest.launcherVersion, CoopUpdates.LauncherVersion) && CoopUpdates.ValidAsset(manifest.launcherUrl, manifest.launcherSha256);
-                    bool modUpdate = !battleOnly && HollowGameExists() && HollowModPresent() &&
-                        CoopUpdates.ValidAsset(manifest.familyFullUrl, manifest.familyFullSha256) &&
-                        ((manual && familyOnly) || CoopUpdates.IsNewer(manifest.familyVersion, CoopUpdates.FamilyVersion(Path.GetDirectoryName(hollowExe))));
-                    bool battleUpdate = !familyOnly && !String.IsNullOrEmpty(selectedExe) &&
-                        CoopUpdates.ValidAsset(manifest.battleUrl, manifest.battleSha256) &&
-                        ((manual && battleOnly) || (state == ModState.Installed &&
-                        (CoopUpdates.IsNewer(manifest.battleVersion, CoopUpdates.BattleVersion()) || !BattleBlockMod.LatestInstalled(selectedExe))));
-                    string installedRhythm = RhythmDoctorMod.InstalledVersion(rhythmExe);
-                    bool rhythmUpdate = !familyOnly && !battleOnly && localRhythmError == null && RhythmDoctorMod.Exists(rhythmExe) &&
-                        (installedRhythm == "0.0.0" ||
-                        (installedRhythm != "outra versão" && CoopUpdates.IsNewer(manifest.rhythmVersion, installedRhythm)));
-                    string installedStardew = StardewMod.InstalledVersion(stardewExe);
-                    bool stardewUpdate = !familyOnly && !battleOnly && stardewAdded && StardewMod.Exists(stardewExe) &&
-                        (installedStardew == "0.0.0" || CoopUpdates.IsNewer(manifest.stardewVersion, installedStardew));
-                    string installedNineSols = NineSolsMod.InstalledVersion(nineSolsExe);
-                    bool nineSolsUpdate = !familyOnly && !battleOnly && nineSolsAdded && NineSolsMod.Exists(nineSolsExe) &&
-                        (installedNineSols == "0.0.0" ||
-                        (installedNineSols != "outra versão" && CoopUpdates.IsNewer(manifest.nineSolsVersion, installedNineSols)));
-                    updatesStatus.Text = installedBundledRhythm ? "Mod Rhythm Doctor instalado" :
-                        localRhythmError != null ? "Mod Rhythm Doctor pendente" :
-                        appUpdate || modUpdate || battleUpdate || rhythmUpdate || stardewUpdate || nineSolsUpdate ? "Atualização disponível" :
-                        !RhythmDoctorMod.Exists(rhythmExe) ? "Rhythm Doctor: localize o jogo" : "Tudo atualizado";
-                    if (appUpdate && MessageBox.Show(window, "Nova versão do Coop Launcher: " + manifest.launcherVersion + ". Atualizar agora?", "Atualização do app", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                    var available = new System.Collections.Generic.List<string>();
+                    bool appUpdate = CoopUpdates.IsNewer(manifest.launcherVersion, CoopUpdates.LauncherVersion) &&
+                        CoopUpdates.ValidAsset(manifest.launcherUrl, manifest.launcherSha256);
+                    if (appUpdate) available.Add("Coop Launcher " + manifest.launcherVersion);
+                    if (HollowGameExists() && CoopUpdates.IsNewer(manifest.familyVersion,
+                        CoopUpdates.FamilyVersion(Path.GetDirectoryName(hollowExe)))) available.Add("Hollow Knight: Family Coop " + manifest.familyVersion);
+                    if (!String.IsNullOrWhiteSpace(selectedExe) && File.Exists(selectedExe) &&
+                        (state == ModState.Original || state == ModState.Installed) &&
+                        !BattleBlockMod.LatestInstalled(selectedExe)) available.Add("BattleBlock: mod " + manifest.battleVersion);
+                    if (RhythmDoctorMod.Exists(rhythmExe) && CoopUpdates.IsNewer(manifest.rhythmVersion,
+                        RhythmDoctorMod.InstalledVersion(rhythmExe))) available.Add("Rhythm Doctor: mod " + manifest.rhythmVersion);
+                    if (StardewMod.Exists(stardewExe) && CoopUpdates.IsNewer(manifest.stardewVersion,
+                        StardewMod.InstalledVersion(stardewExe))) available.Add("Stardew Valley: pacote " + manifest.stardewVersion);
+                    if (NineSolsMod.Exists(nineSolsExe) && CoopUpdates.IsNewer(manifest.nineSolsVersion,
+                        NineSolsMod.InstalledVersion(nineSolsExe))) available.Add("Nine Sols: mod " + manifest.nineSolsVersion);
+                    bool anyGame = HollowGameExists() || (state == ModState.Original || state == ModState.Installed) ||
+                        RhythmDoctorMod.Exists(rhythmExe) || StardewMod.Exists(stardewExe) || NineSolsMod.Exists(nineSolsExe);
+                    updatesStatus.Text = available.Count == 0 ? (anyGame ? "Tudo atualizado" : "Localize um jogo para verificar mods") :
+                        available.Count + " atualização(ões) disponível(is)";
+                    if (appUpdate && MessageBox.Show(window,
+                        "Coop Launcher " + manifest.launcherVersion + " disponível. Atualizar o app agora?",
+                        "Atualização do app", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                     {
                         InstallUpdate(() => CoopUpdates.UpdateLauncher(manifest));
                         return;
                     }
-                    if (modUpdate && MessageBox.Show(window, "Nova versão do Family Coop: " + manifest.familyVersion + ". Feche o jogo e atualize agora?", "Atualização do mod", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-                        InstallUpdate(() => CoopUpdates.InstallFamilyFull(manifest, Path.GetDirectoryName(hollowExe)));
-                    if (battleUpdate && MessageBox.Show(window, "Nova versão do mod BattleBlock: " + manifest.battleVersion + ". Atualizar agora?", "Atualização do mod", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-                        InstallUpdate(() => CoopUpdates.UpdateBattle(manifest, selectedExe));
-                    if (rhythmUpdate)
-                        InstallUpdate(() =>
-                        {
-                            if (CoopUpdates.IsNewer(manifest.rhythmVersion, RhythmDoctorMod.Version))
-                                CoopUpdates.UpdateRhythm(manifest, rhythmExe);
-                            else RhythmDoctorMod.InstallBundled(rhythmExe);
-                        });
-                    if (stardewUpdate)
-                        InstallUpdate(() =>
-                        {
-                            if (CoopUpdates.IsNewer(manifest.stardewVersion, StardewMod.Version))
-                                CoopUpdates.UpdateStardew(manifest, stardewExe);
-                            else StardewMod.InstallBundled(stardewExe);
-                        });
-                    if (nineSolsUpdate)
-                        InstallUpdate(() =>
-                        {
-                            if (CoopUpdates.ValidAsset(manifest.nineSolsUrl, manifest.nineSolsSha256) &&
-                                CoopUpdates.IsNewer(manifest.nineSolsVersion, NineSolsMod.Version))
-                                CoopUpdates.UpdateNineSols(manifest, nineSolsExe);
-                            else NineSolsMod.InstallBundled(nineSolsExe);
-                        });
-                    if (manual && localRhythmError != null) MessageBox.Show(window, localRhythmError, "Atualizar Rhythm Doctor", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    if (manual && !installedBundledRhythm && localRhythmError == null && !appUpdate && !modUpdate && !battleUpdate && !rhythmUpdate && !stardewUpdate && !nineSolsUpdate) MessageBox.Show(window, familyOnly && !HollowModPresent() ? "Não encontrei o mod do Hollow Knight nessa instalação. Confira o caminho do jogo e o Modding API." : "Nenhuma atualização publicada no momento.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
+                    if (manual) MessageBox.Show(window,
+                        available.Count == 0 ? (anyGame ? "Nenhuma versão nova publicada. Para reparar um mod, abra o jogo e clique Atualizar mod." :
+                            "Nenhum jogo localizado. Abra uma capa na biblioteca, localize o executável e use Atualizar mod.") :
+                            String.Join("\n", available.ToArray()) + "\n\nAbra o jogo na biblioteca e clique Atualizar mod para aplicar ou reparar.",
+                        "Atualizações", MessageBoxButton.OK, MessageBoxImage.Information);
                 }));
             }
             catch (Exception ex)
@@ -387,19 +326,12 @@ internal static class CoopLauncherModern
                 window.Dispatcher.BeginInvoke(new Action(() =>
                 {
                     updatesButton.IsEnabled = true;
-                    hollowUpdateButton.IsEnabled = true;
-                    battleUpdateButton.IsEnabled = true;
-                    rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
-                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
-                    Find<Button>("NineSolsUpdateButton").IsEnabled = true;
-                    RefreshRhythm();
-                    updatesStatus.Text = installedBundledRhythm ? "Mod Rhythm Doctor instalado; servidor indisponível" : "Sem conexão com o servidor";
-                    if (manual) MessageBox.Show(window, ex.Message, "Verificar atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    updatesStatus.Text = "Falha ao consultar versões";
+                    if (manual) MessageBox.Show(window, ex.Message, "Atualizações", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }));
             }
         });
     }
-
     private static void InstallUpdate(Action action, string successMessage = null)
     {
         updatesStatus.Text = "Baixando e verificando...";
@@ -420,8 +352,8 @@ internal static class CoopLauncherModern
                     updatesButton.IsEnabled = true;
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
-                    rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
-                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
+                    rhythmUpdateButton.IsEnabled = true;
+                    stardewUpdateButton.IsEnabled = true;
                     Find<Button>("NineSolsUpdateButton").IsEnabled = true;
                     Refresh();
                     MessageBox.Show(window, successMessage ?? "Pacote instalado. Abra o jogo para usar a versão nova.", "Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -434,8 +366,8 @@ internal static class CoopLauncherModern
                     updatesButton.IsEnabled = true;
                     hollowUpdateButton.IsEnabled = true;
                     battleUpdateButton.IsEnabled = true;
-                    rhythmUpdateButton.IsEnabled = RhythmDoctorMod.Exists(rhythmExe);
-                    stardewUpdateButton.IsEnabled = StardewMod.Exists(stardewExe);
+                    rhythmUpdateButton.IsEnabled = true;
+                    stardewUpdateButton.IsEnabled = true;
                     Find<Button>("NineSolsUpdateButton").IsEnabled = true;
                     updatesStatus.Text = "Falha na atualização";
                     if (selectedGame == "ninesols")
@@ -489,7 +421,10 @@ internal static class CoopLauncherModern
         string folder = Path.GetDirectoryName(exe);
         return File.Exists(Path.Combine(folder, "Escolher-Hollow-Knight.ps1")) &&
             File.Exists(Path.Combine(folder, "Adicionar-Skin.cmd")) &&
-            File.Exists(Path.Combine(folder, "CoopProfiles", "family", "HollowKnightLocal8.dll"));
+            File.Exists(Path.Combine(folder, "CoopProfiles", "family", "HollowKnightLocal8.dll")) &&
+            File.Exists(Path.Combine(folder, "CoopProfiles", "original", "Assembly-CSharp.dll")) &&
+            File.Exists(Path.Combine(folder, "CoopProfiles", "original", "TeamCherry.Localization.dll")) &&
+            Directory.Exists(Path.Combine(folder, "CoopProfiles", "api"));
     }
 
     private static bool HollowModPresent()
@@ -550,7 +485,8 @@ internal static class CoopLauncherModern
         hollowPrimaryButton.IsEnabled = true;
         if (!gameExists) hollowPrimaryButton.Content = "Localizar jogo";
         hollowUpdateButton.Content = modPresent ? "↻  Atualizar Family Coop" : "↓  Instalar mod incluído";
-        hollowOriginalButton.IsEnabled = gameExists;
+        hollowOriginalButton.IsEnabled = true;
+        Find<Button>("HollowChooseButton").Visibility = gameExists ? Visibility.Visible : Visibility.Collapsed;
         hollowSkinButton.IsEnabled = ready;
         hollowStatusTitle.Text = modPresent ? "Mod encontrado" : gameExists ? "Jogo original disponível" : "Localize o jogo";
         hollowStatusDetail.Text = ready ? "Family Coop e jogo original disponíveis." : modPresent ? "Mod encontrado. Use Atualizar Family Coop para instalar nossa versão." : gameExists ? "Você já pode jogar sem mod. Family Coop ainda não está instalado." : "Escolha o executável do Hollow Knight.";
@@ -572,10 +508,11 @@ internal static class CoopLauncherModern
 
     private static void HollowModAction()
     {
-        if (!HollowGameExists()) { ChooseHollow(); return; }
-        if (!HollowModPresent())
-            InstallUpdate(() => CoopUpdates.InstallFamilyBundled(Path.GetDirectoryName(hollowExe)));
-        else CheckUpdates(true, true);
+        if (!HollowGameExists()) ChooseHollow();
+        if (!HollowGameExists()) return;
+        string selected = hollowExe;
+        InstallUpdate(() => CoopUpdates.InstallFamilyFull(CoopUpdates.FetchManifest(), Path.GetDirectoryName(selected)),
+            "Family Coop atualizado em " + selected + ". Abra o jogo com Family Coop para confirmar o carregamento.");
     }
 
     private static void LaunchHollow(string mode)
@@ -587,7 +524,10 @@ internal static class CoopLauncherModern
                 throw new InvalidOperationException("Use Atualizar Family Coop para instalar nossa versão do mod.");
             if (mode == "original" && !HollowReady())
             {
-                Process.Start(new ProcessStartInfo(hollowExe) { WorkingDirectory = Path.GetDirectoryName(hollowExe) });
+                string managed = Path.Combine(Path.GetDirectoryName(hollowExe), "hollow_knight_Data", "Managed");
+                if (HollowActiveModPresent() || File.Exists(Path.Combine(managed, "MMHOOK_Assembly-CSharp.dll")))
+                    throw new InvalidOperationException("Não há backup original completo para desativar o Family Coop. Restaure os arquivos originais do jogo e localize o executável novamente.");
+                Process.Start(new ProcessStartInfo(hollowExe) { WorkingDirectory = Path.GetDirectoryName(hollowExe), UseShellExecute = true });
                 return;
             }
             if (!HollowReady())
@@ -605,10 +545,12 @@ internal static class CoopLauncherModern
             start.WorkingDirectory = Path.GetDirectoryName(hollowExe);
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
+            start.RedirectStandardError = true;
             using (Process process = Process.Start(start))
             {
+                string error = process.StandardError.ReadToEnd();
                 process.WaitForExit();
-                if (process.ExitCode != 0) throw new InvalidOperationException("Não foi possível ativar o modo escolhido. Feche o jogo antes de trocar de modo.");
+                if (process.ExitCode != 0) throw new InvalidOperationException("Não foi possível ativar o modo escolhido. " + error.Trim());
             }
         }
         catch (Exception ex) { MessageBox.Show(window, ex.Message, "Hollow Knight", MessageBoxButton.OK, MessageBoxImage.Warning); }
@@ -745,8 +687,8 @@ internal static class CoopLauncherModern
             "Pacote v" + version + " instalado. Abra com mod ou atualize aqui.";
         stardewPrimaryButton.Content = !found ? "Localizar jogo" : version == "0.0.0" ? "↓  Instalar pacote" : "▶  Jogar com Vale em Equipe";
         stardewPrimaryButton.IsEnabled = true;
-        stardewOriginalButton.IsEnabled = found;
-        stardewUpdateButton.IsEnabled = found;
+        stardewOriginalButton.IsEnabled = true;
+        stardewUpdateButton.IsEnabled = true;
         Find<Button>("StardewChooseButton").Visibility = found ? Visibility.Visible : Visibility.Collapsed;
         Find<Button>("StardewChooseButton").Content = "Trocar executável";
     }
@@ -762,20 +704,19 @@ internal static class CoopLauncherModern
 
     private static void LaunchStardew(bool withMods)
     {
+        if (!StardewMod.Exists(stardewExe)) ChooseStardew();
+        if (!StardewMod.Exists(stardewExe)) return;
         try { StardewMod.Launch(stardewExe, withMods); }
         catch (Exception ex) { MessageBox.Show(window, ex.Message, "Stardew Valley", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private static void StardewUpdateAction()
     {
-        if (!StardewMod.Exists(stardewExe)) { ChooseStardew(); return; }
-        InstallUpdate(() =>
-        {
-            UpdateManifest manifest = CoopUpdates.FetchManifest();
-            if (CoopUpdates.IsNewer(manifest.stardewVersion, StardewMod.Version))
-                CoopUpdates.UpdateStardew(manifest, stardewExe);
-            else StardewMod.InstallBundled(stardewExe);
-        });
+        if (!StardewMod.Exists(stardewExe)) ChooseStardew();
+        if (!StardewMod.Exists(stardewExe)) return;
+        string selected = stardewExe;
+        InstallUpdate(() => CoopUpdates.UpdateStardew(CoopUpdates.FetchManifest(), selected),
+            "Vale em Equipe atualizado em " + selected + ". Abra o jogo com mod para conferir.");
     }
 
     private static string LoadNineSolsPath()
@@ -823,7 +764,7 @@ internal static class CoopLauncherModern
         return false;
     }
 
-    private static void ChooseNineSols()
+    private static void ChooseNineSols(bool autoInstall = true)
     {
         var dialog = new OpenFileDialog { Title = "Escolha NineSols.exe", Filter = "Nine Sols (NineSols.exe)|NineSols.exe|Executáveis (*.exe)|*.exe" };
         if (dialog.ShowDialog(window) != true) return;
@@ -839,8 +780,9 @@ internal static class CoopLauncherModern
             MessageBox.Show(window, NineSolsMod.ExplainInvalidPath(nineSolsExe), "Nine Sols", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
-        if (NineSolsMod.InstalledVersion(nineSolsExe) != NineSolsMod.Version ||
+        if (autoInstall && (NineSolsMod.InstalledVersion(nineSolsExe) != NineSolsMod.Version ||
             !NineSolsMod.LoadedSuccessfully(nineSolsExe))
+        )
             NineSolsInstall();
     }
 
@@ -870,9 +812,10 @@ internal static class CoopLauncherModern
             "Arquivos instalados, mas o carregamento ainda não foi confirmado. Abra o jogo pelo botão Jogar em dupla.";
         Find<Button>("NineSolsPrimaryButton").Content = !found ? "Localizar e instalar" :
             version == "0.0.0" || version == "outra versão" ? "↓  Instalar mod" : "▶  Jogar em dupla";
-        Find<Button>("NineSolsOriginalButton").IsEnabled = found;
+        Find<Button>("NineSolsOriginalButton").IsEnabled = true;
         Find<Button>("NineSolsPrimaryButton").IsEnabled = true;
         Find<Button>("NineSolsUpdateButton").IsEnabled = true;
+        Find<Button>("NineSolsChooseButton").Visibility = found ? Visibility.Visible : Visibility.Collapsed;
         Find<Button>("NineSolsChooseButton").Content = !String.IsNullOrWhiteSpace(nineSolsExe) ? "Trocar executável" : "Localizar e instalar";
     }
 
@@ -894,7 +837,10 @@ internal static class CoopLauncherModern
     {
         if (!RecoverNineSolsPath())
         {
-            if (String.IsNullOrWhiteSpace(nineSolsExe)) { ChooseNineSols(); return; }
+            if (!String.IsNullOrWhiteSpace(nineSolsExe))
+                MessageBox.Show(window, NineSolsMod.ExplainInvalidPath(nineSolsExe), "Nine Sols", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ChooseNineSols(false);
+            if (NineSolsMod.Exists(nineSolsExe)) { NineSolsUpdateAction(); return; }
             Find<TextBlock>("NineSolsStatus").Text = NineSolsMod.ExplainInvalidPath(nineSolsExe);
             return;
         }
@@ -925,8 +871,7 @@ internal static class CoopLauncherModern
     {
         if (!NineSolsMod.Exists(nineSolsExe))
         {
-            if (String.IsNullOrWhiteSpace(nineSolsExe)) ChooseNineSols();
-            else Find<TextBlock>("NineSolsStatus").Text = NineSolsMod.ExplainInvalidPath(nineSolsExe);
+            ChooseNineSols();
             return;
         }
         if (NineSolsMod.InstalledVersion(nineSolsExe) == "0.0.0" ||
@@ -936,6 +881,13 @@ internal static class CoopLauncherModern
 
     private static void LaunchNineSols(bool withMod)
     {
+        if (!NineSolsMod.Exists(nineSolsExe))
+        {
+            if (!String.IsNullOrWhiteSpace(nineSolsExe))
+                MessageBox.Show(window, NineSolsMod.ExplainInvalidPath(nineSolsExe), "Nine Sols", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ChooseNineSols(false);
+            if (!NineSolsMod.Exists(nineSolsExe)) return;
+        }
         try
         {
             DateTime startedUtc = DateTime.UtcNow;
@@ -1015,7 +967,7 @@ internal static class CoopLauncherModern
         Find<Image>("GameHeroImage").Source = game == "hollow" ? Artwork("HollowKnight-hero.jpg") :
             game == "battle" ? Artwork("BattleBlock-hero.jpg") :
             game == "rhythm" ? Artwork("RhythmDoctor-hero.jpg") :
-            game == "ninesols" ? Artwork("NineSols-art.png") : Artwork("Stardew-hero.jpg");
+            game == "ninesols" ? Artwork("NineSols-hero.jpg") : Artwork("Stardew-hero.jpg");
         Find<TextBlock>("GameHeroEyebrow").Text = game == "hollow" ? "FAMILY COOP" :
             game == "battle" ? "CAMPANHA COOPERATIVA" : game == "rhythm" ? "PULSO EM EQUIPE" :
             game == "ninesols" ? "COOP LOCAL" : "VALE EM EQUIPE";
@@ -1061,7 +1013,8 @@ internal static class CoopLauncherModern
         gamePath.Text = string.IsNullOrEmpty(selectedExe) ? "Executável ainda não escolhido" : selectedExe;
         battleModVersion.Text = state == ModState.Installed ? "Mod v" + CoopUpdates.BattleVersion() + " ativo" : "Campanha coop local";
         restore.Visibility = state == ModState.Installed ? Visibility.Visible : Visibility.Collapsed;
-        battleOriginalButton.IsEnabled = state == ModState.Original || state == ModState.Installed;
+        battleOriginalButton.IsEnabled = true;
+        Find<Button>("ChooseGameButton").Visibility = state == ModState.Missing || state == ModState.Unsupported ? Visibility.Collapsed : Visibility.Visible;
         switch (state)
         {
             case ModState.Installed:
@@ -1166,8 +1119,9 @@ internal static class CoopLauncherModern
             "Atualização do Pulso em Equipe disponível no app.";
         rhythmPrimaryButton.Content = !found ? "Localizar jogo" :
             latest ? "▶  Jogar com mod" : "↓  Instalar mod incluído";
-        rhythmOriginalButton.IsEnabled = found;
-        rhythmUpdateButton.IsEnabled = found;
+        rhythmOriginalButton.IsEnabled = true;
+        rhythmUpdateButton.IsEnabled = true;
+        Find<Button>("RhythmChooseButton").Visibility = found ? Visibility.Visible : Visibility.Collapsed;
 
     }
 
@@ -1187,6 +1141,8 @@ internal static class CoopLauncherModern
 
     private static void LaunchRhythm(bool withMod)
     {
+        if (!RhythmDoctorMod.Exists(rhythmExe)) ChooseRhythm();
+        if (!RhythmDoctorMod.Exists(rhythmExe)) return;
         try { RhythmDoctorMod.Launch(rhythmExe, withMod); RefreshRhythm(); }
         catch (Exception ex) { MessageBox.Show(window, ex.Message, "Rhythm Doctor", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
@@ -1195,45 +1151,9 @@ internal static class CoopLauncherModern
     {
         if (!RhythmDoctorMod.Exists(rhythmExe)) ChooseRhythm();
         if (!RhythmDoctorMod.Exists(rhythmExe)) return;
-        string installed = RhythmDoctorMod.InstalledVersion(rhythmExe);
-        if (installed == "0.0.0" || installed == "outra versão" ||
-            CoopUpdates.IsNewer(RhythmDoctorMod.Version, installed))
-        {
-            InstallUpdate(() => RhythmDoctorMod.InstallBundled(rhythmExe));
-            return;
-        }
-        rhythmUpdateButton.IsEnabled = false;
-        updatesStatus.Text = "Buscando versões...";
-        System.Threading.Tasks.Task.Run(() =>
-        {
-            try
-            {
-                UpdateManifest manifest = CoopUpdates.FetchManifest();
-                window.Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    rhythmUpdateButton.IsEnabled = true;
-                    if (CoopUpdates.ValidAsset(manifest.rhythmUrl, manifest.rhythmSha256) &&
-                        CoopUpdates.IsNewer(manifest.rhythmVersion, installed))
-                        InstallUpdate(() => CoopUpdates.UpdateRhythm(manifest, rhythmExe));
-                    else
-                    {
-                        updatesStatus.Text = "Tudo atualizado";
-                        MessageBox.Show(window, "Pulso em Equipe já está atualizado.", "Rhythm Doctor",
-                            MessageBoxButton.OK, MessageBoxImage.Information);
-                    }
-                }));
-            }
-            catch (Exception ex)
-            {
-                window.Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    rhythmUpdateButton.IsEnabled = true;
-                    updatesStatus.Text = "Sem conexão com o servidor";
-                    MessageBox.Show(window, ex.Message, "Atualizar Pulso em Equipe",
-                        MessageBoxButton.OK, MessageBoxImage.Warning);
-                }));
-            }
-        });
+        string selected = rhythmExe;
+        InstallUpdate(() => CoopUpdates.UpdateRhythm(CoopUpdates.FetchManifest(), selected),
+            "Pulso em Equipe atualizado em " + selected + ". Abra o jogo com mod para conferir.");
     }
 
     private static SolidColorBrush Brush(string color)
@@ -1266,12 +1186,23 @@ internal static class CoopLauncherModern
     {
         try
         {
+            if (String.IsNullOrWhiteSpace(selectedExe) || !File.Exists(selectedExe)) ChooseGame();
+            if (String.IsNullOrWhiteSpace(selectedExe) || !File.Exists(selectedExe)) return;
             if (state == ModState.Installed) BattleBlockMod.Restore(selectedExe);
             if (BattleBlockMod.Check(selectedExe) != ModState.Original)
                 throw new InvalidOperationException("O jogo original não pôde ser confirmado.");
             Refresh();
-            Process.Start(new ProcessStartInfo(selectedExe) { WorkingDirectory = Path.GetDirectoryName(selectedExe) });
+            Process.Start(new ProcessStartInfo(selectedExe) { WorkingDirectory = Path.GetDirectoryName(selectedExe), UseShellExecute = true });
         }
         catch (Exception ex) { MessageBox.Show(window, ex.Message, "BattleBlock Theater", MessageBoxButton.OK, MessageBoxImage.Warning); Refresh(); }
+    }
+
+    private static void BattleModAction()
+    {
+        if (String.IsNullOrWhiteSpace(selectedExe) || !File.Exists(selectedExe)) ChooseGame();
+        if (String.IsNullOrWhiteSpace(selectedExe) || !File.Exists(selectedExe)) return;
+        string selected = selectedExe;
+        InstallUpdate(() => CoopUpdates.UpdateBattle(CoopUpdates.FetchManifest(), selected),
+            "Mod BattleBlock atualizado em " + selected + ". Abra o jogo com mod para conferir.");
     }
 }
