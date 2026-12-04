@@ -2,6 +2,11 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor, Stardew Valley e Nine Sols.
 
+## Versão 0.9.4
+
+- Diagnóstico de Nine Sols registra a arquitetura do executável, a versão de UnityPlayer, as primeiras linhas e mensagens de erro de `output_log.txt`, além das DLLs carregadas enquanto o jogo está aberto. O launcher guarda essa captura para o botão Copiar diagnóstico, mesmo se o jogo já tiver fechado.
+- O app diferencia arquivos instalados de mod efetivamente carregado. Esta versão é diagnóstica: não altera o pacote 0.1.4 nem afirma que o carregador alternativo resolveu o PC de outra pessoa.
+
 ## Versão 0.9.3 / Vale em Equipe 0.3.1
 
 - O relógio do Stardew é pausado de verdade enquanto um jogador está em uma cutscene, comendo ou atravessando uma transição. Compras e inventário continuam no ritmo normal; a pausa padrão do jogo quando todos pausam permanece ativa.

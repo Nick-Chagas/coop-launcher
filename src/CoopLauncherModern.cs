@@ -130,7 +130,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryNineSols").Click += (s, e) => SelectGame("ninesols");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.9.3\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
+            "Coop Launcher 0.9.4\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -809,7 +809,9 @@ internal static class CoopLauncherModern
         Find<TextBlock>("NineSolsStatus").Text = !found ? NineSolsMod.ExplainInvalidPath(nineSolsExe) :
             version == "0.0.0" ? "Jogo encontrado. Instale o mod para entrar com o segundo controle." :
             NineSolsMod.LoadedSuccessfully(nineSolsExe) ? "Mod carregado pelo jogo. Dois controles prontos." :
-            "Arquivos instalados, mas o carregamento ainda não foi confirmado. Abra o jogo pelo botão Jogar em dupla.";
+            NineSolsMod.AlternativeLoaderActive(nineSolsExe) ?
+                "Arquivos presentes, mas o mod não carregou nesta instalação. Copie o diagnóstico para investigar." :
+                "Arquivos instalados, mas o carregamento ainda não foi confirmado. Abra o jogo pelo botão Jogar em dupla.";
         Find<Button>("NineSolsPrimaryButton").Content = !found ? "Localizar e instalar" :
             version == "0.0.0" || version == "outra versão" ? "↓  Instalar mod" : "▶  Jogar em dupla";
         Find<Button>("NineSolsOriginalButton").IsEnabled = true;
@@ -853,7 +855,7 @@ internal static class CoopLauncherModern
             if (!CoopUpdates.ValidAsset(manifest.nineSolsUrl, manifest.nineSolsSha256))
                 throw new InvalidDataException("O servidor não publicou um pacote válido do Nine Sols.");
             CoopUpdates.UpdateNineSols(manifest, selected);
-        }, (alternative ? "Carregador alternativo version.dll ativado. " : "") +
+        }, (alternative ? "Arquivos do carregador alternativo version.dll instalados; carregamento ainda não confirmado. " : "") +
             "Arquivos atualizados em " + selected + ". Agora abra por Jogar em dupla para verificar se o mod carregou.");
     }
 
@@ -867,6 +869,18 @@ internal static class CoopLauncherModern
                 "Nine Sols", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex) { MessageBox.Show(window, ex.Message, "Nine Sols", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    private static void SaveNineSolsRuntimeDiagnostic(string exe)
+    {
+        try
+        {
+            string snapshot = NineSolsMod.RuntimeDiagnostic(exe);
+            if (!snapshot.Contains("Processo: ")) return;
+            Directory.CreateDirectory(ConfigDirectory());
+            File.WriteAllText(Path.Combine(ConfigDirectory(), "ninesols.runtime.txt"), snapshot);
+        }
+        catch { }
     }
 
     private static void NineSolsPrimaryAction()
@@ -897,9 +911,16 @@ internal static class CoopLauncherModern
             if (withMod)
             {
                 string selected = nineSolsExe;
+                Directory.CreateDirectory(ConfigDirectory());
+                File.WriteAllText(Path.Combine(ConfigDirectory(), "ninesols.runtime.txt"),
+                    "Executável: " + selected + Environment.NewLine + "Aguardando captura durante a execução.");
                 var checkTask = System.Threading.Tasks.Task.Run(async () =>
                 {
-                    await System.Threading.Tasks.Task.Delay(30000);
+                    await System.Threading.Tasks.Task.Delay(5000);
+                    SaveNineSolsRuntimeDiagnostic(selected);
+                    await System.Threading.Tasks.Task.Delay(15000);
+                    SaveNineSolsRuntimeDiagnostic(selected);
+                    await System.Threading.Tasks.Task.Delay(10000);
                     var uiCheck = window.Dispatcher.BeginInvoke(new Action(() =>
                     {
                         if (!String.Equals(selected, nineSolsExe, StringComparison.OrdinalIgnoreCase)) return;
@@ -924,7 +945,7 @@ internal static class CoopLauncherModern
                             "\n\nExecutável escolhido: " + selected +
                             (String.IsNullOrEmpty(running) ? "" : "\nJogo em execução: " + running) +
                             (NineSolsMod.AlternativeLoaderActive(selected)
-                                ? "\n\nO carregador alternativo também não iniciou. Clique Copiar diagnóstico e envie o texto."
+                                ? "\n\nO carregador alternativo também não iniciou. Clique Copiar diagnóstico e envie o texto com os módulos carregados."
                                 : "\n\nFeche o jogo e clique Atualizar mod para tentar o carregador alternativo. Se continuar, clique Copiar diagnóstico e envie o texto."),
                             "Nine Sols: mod não carregado", MessageBoxButton.OK, MessageBoxImage.Warning);
                     }));

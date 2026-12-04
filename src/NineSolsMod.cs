@@ -144,6 +144,10 @@ internal static class NineSolsMod
         report.AppendLine("Jogo em execução: " + (String.IsNullOrEmpty(running) ? "não detectado" : running));
         if (String.IsNullOrWhiteSpace(exe) || !Directory.Exists(Path.GetDirectoryName(exe))) return report.ToString();
         string root = Path.GetDirectoryName(exe);
+        report.AppendLine("Arquitetura do exe: " + PeArchitecture(exe));
+        report.AppendLine("UnityPlayer.dll: " + File.Exists(Path.Combine(root, "UnityPlayer.dll")));
+        report.AppendLine("GameAssembly.dll: " + File.Exists(Path.Combine(root, "GameAssembly.dll")));
+        report.AppendLine("UnityPlayer versão: " + FileVersion(Path.Combine(root, "UnityPlayer.dll")));
         string loader = Path.Combine(root, "winhttp.dll");
         string alternative = Path.Combine(root, "version.dll");
         string plugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
@@ -159,16 +163,34 @@ internal static class NineSolsMod
         report.AppendLine("BepInEx.Preloader.dll: " + File.Exists(Path.Combine(root, "BepInEx", "core", "BepInEx.Preloader.dll")));
         report.AppendLine("mscorlib.dll do pacote: " + File.Exists(Path.Combine(root, "unityjit_win32_corlib", "mscorlib.dll")));
         report.AppendLine("Plugin: " + File.Exists(plugin));
-        report.AppendLine("Versão instalada: " + InstalledVersion(exe));
+        report.AppendLine("Versão dos arquivos presentes: " + InstalledVersion(exe));
         report.AppendLine("LogOutput.log: " + File.Exists(log));
         report.AppendLine("output_log.txt: " + File.Exists(Path.Combine(root, "output_log.txt")));
+        if (File.Exists(Path.Combine(root, "output_log.txt")))
+        {
+            try { report.AppendLine("output_log.txt modificado em: " + File.GetLastWriteTime(Path.Combine(root, "output_log.txt")).ToString("yyyy-MM-dd HH:mm:ss")); }
+            catch { }
+        }
         report.AppendLine("DOORSTOP_DISABLE no Windows: " + (Environment.GetEnvironmentVariable("DOORSTOP_DISABLE") ?? "não definido"));
+        string runtime = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "CoopLauncher", "ninesols.runtime.txt");
+        if (File.Exists(runtime))
+        {
+            try
+            {
+                string snapshot = File.ReadAllText(runtime);
+                if (snapshot.Contains("Executável: " + exe + Environment.NewLine))
+                    report.AppendLine("Diagnóstico durante a execução:\n" + snapshot);
+            }
+            catch { }
+        }
         if (!File.Exists(log) && File.Exists(Path.Combine(root, "output_log.txt")))
         {
             try
             {
                 report.AppendLine("Últimas linhas de output_log.txt:");
-                using (var stream = new FileStream(Path.Combine(root, "output_log.txt"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                string outputPath = Path.Combine(root, "output_log.txt");
+                using (var stream = new FileStream(outputPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 {
                     if (stream.Length > 32768) stream.Seek(-32768, SeekOrigin.End);
                     using (var reader = new StreamReader(stream, Encoding.UTF8, true))
@@ -179,6 +201,25 @@ internal static class NineSolsMod
                             report.AppendLine(line.Length > 250 ? line.Substring(0, 250) : line);
                         }
                     }
+                }
+                using (var stream = new FileStream(outputPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (var reader = new StreamReader(stream, Encoding.UTF8, true))
+                {
+                    var first = new System.Collections.Generic.List<string>();
+                    var errors = new System.Collections.Generic.List<string>();
+                    for (int i = 0; i < 10000 && !reader.EndOfStream; i++)
+                    {
+                        string line = reader.ReadLine() ?? "";
+                        if (first.Count < 12) first.Add(line);
+                        if (errors.Count < 20 && (line.IndexOf("error", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            line.IndexOf("exception", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            line.IndexOf("doorstop", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            line.IndexOf("bepinex", StringComparison.OrdinalIgnoreCase) >= 0)) errors.Add(line);
+                    }
+                    report.AppendLine("Início de output_log.txt:");
+                    foreach (string line in first) report.AppendLine(line.Length > 250 ? line.Substring(0, 250) : line);
+                    report.AppendLine("Erros e carregamento em output_log.txt:");
+                    foreach (string line in errors) report.AppendLine(line.Length > 250 ? line.Substring(0, 250) : line);
                 }
             }
             catch (Exception ex) { report.AppendLine("Não foi possível ler output_log.txt: " + ex.Message); }
@@ -198,6 +239,58 @@ internal static class NineSolsMod
             catch (Exception ex) { report.AppendLine("Não foi possível ler o log: " + ex.Message); }
         }
         return report.ToString();
+    }
+
+    internal static string RuntimeDiagnostic(string exe)
+    {
+        var report = new StringBuilder();
+        report.AppendLine("Executável: " + exe);
+        report.AppendLine("Capturado em: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+        foreach (var process in Process.GetProcessesByName("NineSols"))
+        {
+            try
+            {
+                if (!String.Equals(process.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                report.AppendLine("Processo: " + process.Id);
+                string[] names = { "winhttp.dll", "version.dll", "dxgi.dll", "UnityPlayer.dll", "mono-2.0-bdwgc.dll" };
+                var modules = process.Modules.Cast<ProcessModule>().ToArray();
+                foreach (string name in names)
+                {
+                    var module = modules.FirstOrDefault(m => m.ModuleName.Equals(name, StringComparison.OrdinalIgnoreCase));
+                    report.AppendLine(name + " carregado: " + (module == null ? "não" : module.FileName));
+                }
+                return report.ToString();
+            }
+            catch (Exception ex) { report.AppendLine("Módulos indisponíveis: " + ex.Message); }
+            finally { process.Dispose(); }
+        }
+        report.AppendLine("Processo não encontrado no instante da captura.");
+        return report.ToString();
+    }
+
+    private static string PeArchitecture(string path)
+    {
+        try
+        {
+            using (var stream = File.OpenRead(path))
+            using (var reader = new BinaryReader(stream))
+            {
+                stream.Seek(0x3c, SeekOrigin.Begin);
+                int header = reader.ReadInt32();
+                if (header < 0 || header > stream.Length - 6) return "PE inválido";
+                stream.Seek(header, SeekOrigin.Begin);
+                if (reader.ReadUInt32() != 0x4550) return "PE inválido";
+                ushort machine = reader.ReadUInt16();
+                return machine == 0x8664 ? "x64" : machine == 0x14c ? "x86" : "0x" + machine.ToString("X4");
+            }
+        }
+        catch (Exception ex) { return "indisponível: " + ex.Message; }
+    }
+
+    private static string FileVersion(string path)
+    {
+        try { return File.Exists(path) ? FileVersionInfo.GetVersionInfo(path).FileVersion ?? "desconhecida" : "não encontrado"; }
+        catch (Exception ex) { return "indisponível: " + ex.Message; }
     }
 
     internal static void InstallBundled(string exe)
