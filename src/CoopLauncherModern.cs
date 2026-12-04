@@ -130,7 +130,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryNineSols").Click += (s, e) => SelectGame("ninesols");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.9.0\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
+            "Coop Launcher 0.9.1\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -164,7 +164,7 @@ internal static class CoopLauncherModern
         Find<Button>("NineSolsPrimaryButton").Click += (s, e) => NineSolsPrimaryAction();
         Find<Button>("NineSolsOriginalButton").Click += (s, e) => LaunchNineSols(false);
         Find<Button>("NineSolsUpdateButton").Click += (s, e) => NineSolsUpdateAction();
-        Find<Button>("NineSolsDownloadButton").Click += (s, e) => SaveBundledMod("NineSolsCoop.zip", "NineSolsCoop-0.1.3-preview-r2.zip", NineSolsMod.BundleHash);
+        Find<Button>("NineSolsDownloadButton").Click += (s, e) => SaveBundledMod("NineSolsCoop.zip", "NineSolsCoop-0.1.4-preview.zip", NineSolsMod.BundleHash);
         Find<Button>("NineSolsDiagnosticButton").Click += (s, e) => CopyNineSolsDiagnostic();
         updatesButton.Click += (s, e) => CheckUpdates(true);
         selectedExe = LoadSavedPath();

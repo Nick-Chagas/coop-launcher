@@ -9,9 +9,9 @@ using System.Text;
 
 internal static class NineSolsMod
 {
-    internal const string Version = "0.1.3";
-    internal const string BundleHash = "ADE2EDDEB98DE2CEAD4DE466380D9B074E7D5FC046D4B984A84835CA5F160668";
-    internal const string PluginHash = "5B1A6E27B05E97ACFB4021570383F5E920BD58ADEDC8DEC7F94F9CB2F7A7A6B7";
+    internal const string Version = "0.1.4";
+    internal const string BundleHash = "93AC71A60476FF4FE9518EF82F48BAB15380E77C718A46CF37495F45FBECFB99";
+    internal const string PluginHash = "7926E7E99573454148178F595E25084156971DAFBAC73FCAADDA12FB9EC2F899";
 
     internal static bool Exists(string exe)
     {
