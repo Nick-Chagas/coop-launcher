@@ -2,6 +2,12 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor, Stardew Valley e Nine Sols.
 
+## Versão 0.9.5
+
+- No Nine Sols do Game Pass, o executável escolhido em `XboxGames` aparece em execução sob `WindowsApps`. O launcher agora reconhece que são a mesma instalação e não pede para trocar para a pasta protegida.
+- O carregamento do plugin no menu de título é separado da inicialização do cooperativo dentro da partida. O aviso após 30 segundos aceita o plugin carregado no log, sem exigir que uma partida já tenha sido aberta.
+- Teste local: pacote 0.1.4 instalado neste PC; iniciado pelo mesmo método do launcher; `BepInEx/LogOutput.log` registrou `Loading [Nine Sols Local Coop Prototype 0.1.4]`; os dois caminhos de processo foram reconhecidos como a mesma instalação. O problema da instalação separada do irmão ainda depende de evidência daquela máquina.
+
 ## Versão 0.9.4
 
 - Diagnóstico de Nine Sols registra a arquitetura do executável, a versão de UnityPlayer, as primeiras linhas e mensagens de erro de `output_log.txt`, além das DLLs carregadas enquanto o jogo está aberto. O launcher guarda essa captura para o botão Copiar diagnóstico, mesmo se o jogo já tiver fechado.

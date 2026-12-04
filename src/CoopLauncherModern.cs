@@ -130,7 +130,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryNineSols").Click += (s, e) => SelectGame("ninesols");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.9.4\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
+            "Coop Launcher 0.9.5\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -809,6 +809,7 @@ internal static class CoopLauncherModern
         Find<TextBlock>("NineSolsStatus").Text = !found ? NineSolsMod.ExplainInvalidPath(nineSolsExe) :
             version == "0.0.0" ? "Jogo encontrado. Instale o mod para entrar com o segundo controle." :
             NineSolsMod.LoadedSuccessfully(nineSolsExe) ? "Mod carregado pelo jogo. Dois controles prontos." :
+            NineSolsMod.PluginLoaded(nineSolsExe) ? "Plugin carregado. Entre na partida para ativar o cooperativo." :
             NineSolsMod.AlternativeLoaderActive(nineSolsExe) ?
                 "Arquivos presentes, mas o mod não carregou nesta instalação. Copie o diagnóstico para investigar." :
                 "Arquivos instalados, mas o carregamento ainda não foi confirmado. Abra o jogo pelo botão Jogar em dupla.";
@@ -928,7 +929,7 @@ internal static class CoopLauncherModern
                         if (NineSolsMod.LoadedSince(selected, startedUtc)) return;
                         string running = NineSolsMod.RunningExecutable();
                         if (NineSolsMod.Exists(running) &&
-                            !String.Equals(running, selected, StringComparison.OrdinalIgnoreCase))
+                            !NineSolsMod.SameInstallation(selected, running))
                         {
                             SaveNineSolsPath(running);
                             Refresh();

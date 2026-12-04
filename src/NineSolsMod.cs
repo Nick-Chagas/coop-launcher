@@ -94,9 +94,29 @@ internal static class NineSolsMod
             var log = Path.Combine(root, "BepInEx", "LogOutput.log");
             var plugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
             return File.Exists(log) && File.GetLastWriteTimeUtc(log) >= File.GetLastWriteTimeUtc(plugin) &&
-                File.ReadAllText(log).Contains("Cooperativo local iniciado.");
+                ReadSharedText(log).Contains("Cooperativo local iniciado.");
         }
         catch { return false; }
+    }
+
+    internal static bool PluginLoaded(string exe)
+    {
+        if (InstalledVersion(exe) == "0.0.0") return false;
+        try
+        {
+            string root = Path.GetDirectoryName(exe);
+            string log = Path.Combine(root, "BepInEx", "LogOutput.log");
+            string plugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
+            return File.Exists(log) && File.GetLastWriteTimeUtc(log) >= File.GetLastWriteTimeUtc(plugin) &&
+                ReadSharedText(log).Contains("Loading [Nine Sols Local Coop Prototype " + Version + "]");
+        }
+        catch { return false; }
+    }
+
+    private static string ReadSharedText(string path)
+    {
+        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        using (var reader = new StreamReader(stream, Encoding.UTF8, true)) return reader.ReadToEnd();
     }
 
     private static bool BundledLoaderPresent(string path)
@@ -124,7 +144,7 @@ internal static class NineSolsMod
 
     internal static bool LoadedSince(string exe, DateTime startedUtc)
     {
-        if (!LoadedSuccessfully(exe)) return false;
+        if (!PluginLoaded(exe)) return false;
         try
         {
             string log = Path.Combine(Path.GetDirectoryName(exe), "BepInEx", "LogOutput.log");
@@ -165,6 +185,8 @@ internal static class NineSolsMod
         report.AppendLine("Plugin: " + File.Exists(plugin));
         report.AppendLine("Versão dos arquivos presentes: " + InstalledVersion(exe));
         report.AppendLine("LogOutput.log: " + File.Exists(log));
+        report.AppendLine("Plugin carregado no log: " + PluginLoaded(exe));
+        report.AppendLine("Cooperativo iniciado na partida: " + LoadedSuccessfully(exe));
         report.AppendLine("output_log.txt: " + File.Exists(Path.Combine(root, "output_log.txt")));
         if (File.Exists(Path.Combine(root, "output_log.txt")))
         {
@@ -229,7 +251,7 @@ internal static class NineSolsMod
             try
             {
                 report.AppendLine("Últimas mensagens relevantes:");
-                foreach (string line in File.ReadAllLines(log).Reverse()
+                foreach (string line in ReadSharedText(log).Split('\n').Reverse()
                     .Where(line => line.IndexOf("error", StringComparison.OrdinalIgnoreCase) >= 0 ||
                         line.IndexOf("exception", StringComparison.OrdinalIgnoreCase) >= 0 ||
                         line.IndexOf("Local Coop", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -250,7 +272,7 @@ internal static class NineSolsMod
         {
             try
             {
-                if (!String.Equals(process.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!SameInstallation(exe, process.MainModule.FileName)) continue;
                 report.AppendLine("Processo: " + process.Id);
                 string[] names = { "winhttp.dll", "version.dll", "dxgi.dll", "UnityPlayer.dll", "mono-2.0-bdwgc.dll" };
                 var modules = process.Modules.Cast<ProcessModule>().ToArray();
@@ -266,6 +288,17 @@ internal static class NineSolsMod
         }
         report.AppendLine("Processo não encontrado no instante da captura.");
         return report.ToString();
+    }
+
+    internal static bool SameInstallation(string selected, string running)
+    {
+        if (String.Equals(selected, running, StringComparison.OrdinalIgnoreCase)) return true;
+        if (String.IsNullOrEmpty(selected) || String.IsNullOrEmpty(running)) return false;
+        string a = selected.Replace('/', '\\');
+        string b = running.Replace('/', '\\');
+        return a.IndexOf("\\XboxGames\\Nine Sols\\Content\\NineSols.exe", StringComparison.OrdinalIgnoreCase) >= 0 &&
+            b.IndexOf("\\WindowsApps\\RedCandleGames.NineSols_", StringComparison.OrdinalIgnoreCase) >= 0 &&
+            b.EndsWith("\\NineSols.exe", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string PeArchitecture(string path)

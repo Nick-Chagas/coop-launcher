@@ -34,6 +34,15 @@ internal static class LoaderFallbackTest
         Check(File.Exists(Path.Combine(root, "winhttp.dll.cooplauncher.disabled")), "old loader not preserved");
         Check(NineSolsMod.InstalledVersion(game) == "0.1.4", "installed version not recognized");
         NineSolsMod.Install(game, zip, NineSolsMod.BundleHash, NineSolsMod.PluginHash, NineSolsMod.Version);
+        string log = Path.Combine(root, "BepInEx", "LogOutput.log");
+        File.WriteAllText(log, "Loading [Nine Sols Local Coop Prototype 0.1.4]\n");
+        Check(NineSolsMod.PluginLoaded(game), "plugin load was not detected at title screen");
+        Check(!NineSolsMod.LoadedSuccessfully(game), "runtime was reported ready at title screen");
+        File.AppendAllText(log, "Cooperativo local iniciado.\n");
+        Check(NineSolsMod.LoadedSuccessfully(game), "runtime start was not detected");
+        Check(NineSolsMod.SameInstallation(@"C:\XboxGames\Nine Sols\Content\NineSols.exe",
+            @"C:\Program Files\WindowsApps\RedCandleGames.NineSols_1.0.22.0_x64__10t6522ex6jht\NineSols.exe"),
+            "Xbox projection was not recognized");
         var collisionRoot = Path.Combine(args[1], Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(collisionRoot);
         var collisionGame = Game(collisionRoot);
