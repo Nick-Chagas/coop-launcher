@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 
 internal static class StardewMod
 {
-    internal const string Version = "0.3.0";
+    internal const string Version = "0.3.1";
     private const string SmapiUrl = "https://github.com/Pathoschild/SMAPI/releases/download/4.5.2/SMAPI-4.5.2-installer.zip";
     private const string SmapiHash = "DD01DDCA7B566BFE0D3B3D2D03833496ABC56C53DA976241F2AB443F5484ACC4";
     private const string InfoUrl = "https://github.com/Annosz/UIInfoSuite2/releases/download/v2.3.7/UIInfoSuite2.v2.3.7.zip";
@@ -119,17 +119,34 @@ internal static class StardewMod
 
     private static void ConfigureControllerInfo(string root)
     {
-        string config = Path.Combine(root, "Mods", "UIInfoSuite2", "config.json");
+        string infoRoot = Path.Combine(root, "Mods", "UIInfoSuite2");
+        string config = Path.Combine(infoRoot, "config.json");
         if (!File.Exists(config))
         {
             File.WriteAllText(config,
                 "{\"ShowOneRange\":\"LeftControl, RightStick\",\"ShowAllRange\":\"LeftControl + LeftAlt, LeftTrigger + RightStick\"}");
-            return;
         }
-        string text = File.ReadAllText(config);
-        text = Regex.Replace(text, "(\"ShowOneRange\"\\s*:\\s*)\"LeftControl\"", "${1}\"LeftControl, RightStick\"");
-        text = Regex.Replace(text, "(\"ShowAllRange\"\\s*:\\s*)\"LeftControl \\+ LeftAlt\"", "${1}\"LeftControl + LeftAlt, LeftTrigger + RightStick\"");
-        File.WriteAllText(config, text);
+        else
+        {
+            string text = File.ReadAllText(config);
+            text = Regex.Replace(text, "(\"ShowOneRange\"\\s*:\\s*)\"LeftControl\"", "${1}\"LeftControl, RightStick\"");
+            text = Regex.Replace(text, "(\"ShowAllRange\"\\s*:\\s*)\"LeftControl \\+ LeftAlt\"", "${1}\"LeftControl + LeftAlt, LeftTrigger + RightStick\"");
+            File.WriteAllText(config, text);
+        }
+        string data = Path.Combine(infoRoot, "data");
+        Directory.CreateDirectory(data);
+        string defaults = Path.Combine(data, "JohnDoe_123456789.json");
+        if (!File.Exists(defaults)) File.WriteAllText(defaults, "{\"ButtonControlShow\":true}");
+        foreach (string path in Directory.GetFiles(data, "*.json"))
+        {
+            string text = File.ReadAllText(path);
+            string updated = Regex.Replace(text, "(\"ButtonControlShow\"\\s*:\\s*)false", "${1}true", RegexOptions.IgnoreCase);
+            if (!Regex.IsMatch(updated, "\"ButtonControlShow\"\\s*:"))
+                updated = Regex.IsMatch(updated, "^\\s*\\{\\s*\\}\\s*$")
+                    ? "{\"ButtonControlShow\":true}"
+                    : Regex.Replace(updated, "^\\s*\\{", "{\"ButtonControlShow\":true,", RegexOptions.Singleline);
+            if (updated != text) File.WriteAllText(path, updated);
+        }
     }
 
     internal static void Launch(string exe, bool withMods)

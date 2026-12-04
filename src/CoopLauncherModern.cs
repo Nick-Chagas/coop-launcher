@@ -130,7 +130,7 @@ internal static class CoopLauncherModern
         Find<Button>("GalleryNineSols").Click += (s, e) => SelectGame("ninesols");
         Find<Button>("BackToLibraryButton").Click += (s, e) => ShowLibrary();
         Find<Button>("AboutNav").Click += (s, e) => MessageBox.Show(window,
-            "Coop Launcher 0.9.2\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
+            "Coop Launcher 0.9.3\n\nAdicione um jogo à biblioteca, localize a instalação ou baixe o arquivo do mod sem instalá-lo.",
             "Sobre o Coop Launcher", MessageBoxButton.OK, MessageBoxImage.Information);
         addButton.Click += (s, e) => AddToLibrary();
         Find<Button>("EmptyExploreButton").Click += (s, e) => ShowExplore();
@@ -158,7 +158,7 @@ internal static class CoopLauncherModern
         stardewPrimaryButton.Click += (s, e) => StardewPrimaryAction();
         stardewOriginalButton.Click += (s, e) => LaunchStardew(false);
         stardewUpdateButton.Click += (s, e) => StardewUpdateAction();
-        Find<Button>("StardewDownloadButton").Click += (s, e) => SaveBundledMod("StardewCoopBundle.zip", "Vale-em-Equipe-0.3.0.zip", "08140770265BF21EDF5DE7492A840DE005632B190B487CADD947C3C543BC9AC0");
+        Find<Button>("StardewDownloadButton").Click += (s, e) => SaveBundledMod("StardewCoopBundle.zip", "Vale-em-Equipe-0.3.1.zip", "0485F37B0B91500F8886101AF4D12DB99E0347B1E9D85E0D3ED2BC88D3273590");
         Find<Button>("NineSolsAddButton").Click += (s, e) => AddNineSolsToLibrary();
         Find<Button>("NineSolsChooseButton").Click += (s, e) => ChooseNineSols();
         Find<Button>("NineSolsPrimaryButton").Click += (s, e) => NineSolsPrimaryAction();

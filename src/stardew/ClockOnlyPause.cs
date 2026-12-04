@@ -1,34 +1,35 @@
+using HarmonyLib;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewModdingAPI.Utilities;
 using StardewValley;
-using StardewValley.Menus;
 
 namespace CoopValley;
 
 internal sealed class ClockOnlyPause
 {
     private const string MessageType = "clock-state";
-    private const int PausedInterval = -100;
     private readonly IModHelper helper;
     private readonly IMonitor monitor;
     private readonly IManifest manifest;
     private readonly PerScreen<int> lastRequest = new(() => -1);
     private readonly Dictionary<long, int> requests = new();
     private readonly Dictionary<long, long> lastSeen = new();
-    private int savedInterval = -1;
-    private bool clockStopped;
+    private bool stopForAction;
     private bool saving;
     private long ticks;
 
-    public ClockOnlyPause(IModHelper helper, IMonitor monitor, IManifest manifest)
+    public ClockOnlyPause(IModHelper helper, IMonitor monitor, IManifest manifest, Harmony harmony)
     {
         this.helper = helper;
         this.monitor = monitor;
         this.manifest = manifest;
+        harmony.Patch(AccessTools.Method(typeof(Game1), nameof(Game1.UpdateGameClock)),
+            prefix: new HarmonyMethod(typeof(ClockOnlyPause), nameof(BeforeUpdateGameClock)));
+        Active = this;
         helper.Events.GameLoop.SaveLoaded += (_, _) => Reset();
         helper.Events.GameLoop.DayStarted += (_, _) => Reset();
-        helper.Events.GameLoop.Saving += (_, _) => { saving = true; ReleaseClock(); };
+        helper.Events.GameLoop.Saving += (_, _) => { saving = true; stopForAction = false; };
         helper.Events.GameLoop.Saved += (_, _) => saving = false;
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => Reset();
         helper.Events.GameLoop.UpdateTicking += OnUpdateTicking;
@@ -40,17 +41,28 @@ internal sealed class ClockOnlyPause
         };
     }
 
+    private static ClockOnlyPause? Active;
+
+    private static bool BeforeUpdateGameClock()
+    {
+        return Active?.stopForAction != true || !Game1.IsMasterGame;
+    }
+
     private void OnUpdateTicking(object? sender, UpdateTickingEventArgs e)
     {
-        if (!Context.IsWorldReady || !Game1.IsMultiplayer || saving) return;
+        if (!Context.IsWorldReady || !Game1.IsMultiplayer || saving)
+        {
+            stopForAction = false;
+            return;
+        }
         try
         {
             ticks++;
-            bool menuPause = Game1.activeClickableMenu is GameMenu;
-            bool actionPause = !menuPause &&
-                (Game1.eventUp || Game1.activeClickableMenu != null || Game1.currentMinigame != null ||
-                 ((!Context.IsPlayerFree || !Context.CanPlayerMove) && !Game1.player.UsingTool));
-            int state = actionPause ? 2 : menuPause ? 1 : 0;
+            // The game handles the usual pause when everyone opens a menu.
+            // Shops and inventory keep the normal clock until that happens.
+            bool action = Game1.eventUp || Game1.player.isEating || Game1.fadeToBlack ||
+                Game1.locationRequest != null;
+            int state = action ? 1 : 0;
             long id = Game1.player.UniqueMultiplayerID;
             if (Game1.IsMasterGame)
             {
@@ -71,16 +83,12 @@ internal sealed class ClockOnlyPause
                 lastSeen.Remove(peer);
                 requests.Remove(peer);
             }
-            bool anyAction = requests.Values.Any(value => value == 2);
-            bool allMenus = Game1.getOnlineFarmers().Any() && Game1.getOnlineFarmers().All(farmer =>
-                requests.TryGetValue(farmer.UniqueMultiplayerID, out int value) && value == 1);
-            if (anyAction || allMenus) StopClock();
-            else ReleaseClock();
+            stopForAction = requests.Values.Any(value => value == 1);
         }
         catch (Exception ex)
         {
-            ReleaseClock();
-            monitor.LogOnce("Falha na pausa do relógio; tempo liberado para evitar travamento: " + ex, LogLevel.Error);
+            stopForAction = false;
+            monitor.LogOnce("Falha ao pausar o relógio: " + ex, LogLevel.Error);
         }
     }
 
@@ -92,28 +100,9 @@ internal sealed class ClockOnlyPause
         lastSeen[e.FromPlayerID] = ticks;
     }
 
-    private void StopClock()
-    {
-        if (!clockStopped)
-        {
-            savedInterval = Math.Max(0, Game1.gameTimeInterval);
-            clockStopped = true;
-        }
-        Game1.gameTimeInterval = PausedInterval;
-    }
-
-    private void ReleaseClock()
-    {
-        if (!clockStopped) return;
-        if (Game1.gameTimeInterval == PausedInterval)
-            Game1.gameTimeInterval = Math.Max(0, savedInterval);
-        savedInterval = -1;
-        clockStopped = false;
-    }
-
     private void Reset()
     {
-        ReleaseClock();
+        stopForAction = false;
         requests.Clear();
         lastSeen.Clear();
         lastRequest.Value = -1;

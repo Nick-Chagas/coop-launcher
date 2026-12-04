@@ -2,6 +2,13 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor, Stardew Valley e Nine Sols.
 
+## Versão 0.9.3 / Vale em Equipe 0.3.1
+
+- O relógio do Stardew é pausado de verdade enquanto um jogador está em uma cutscene, comendo ou atravessando uma transição. Compras e inventário continuam no ritmo normal; a pausa padrão do jogo quando todos pausam permanece ativa.
+- A ferramenta automática passa a usar o alvo real da ferramenta no controle. A carona impede o passageiro de correr no lugar enquanto acompanha o cavalo.
+- O UI Info Suite 2 já inicia com a exibição de alcance ativada para o controle. A página de opções reduz suas dimensões para a área disponível em tela dividida.
+- Compilado e iniciado com Stardew Valley 1.6.15 e SMAPI 4.5.2 neste PC. Movimento com três jogadores, cavalo e cutscenes ainda precisam de uma partida cooperativa para validação visual.
+
 ## Versão 0.9.2
 
 - Em Nine Sols, Atualizar mod tenta o carregador alternativo `version.dll` quando uma instalação anterior não criou `BepInEx/LogOutput.log`. O `winhttp.dll` anterior é preservado com sufixo `.cooplauncher.disabled`.

@@ -30,8 +30,9 @@ public sealed class CoopValleyMod : Mod
     {
         instance = this;
         config = helper.ReadConfig<ModConfig>();
-        clockPause = new ClockOnlyPause(helper, Monitor, ModManifest);
         var harmony = new Harmony(ModManifest.UniqueID);
+        clockPause = new ClockOnlyPause(helper, Monitor, ModManifest, harmony);
+        CompactInfoMenu.Register(helper, Monitor, harmony);
         harmony.Patch(AccessTools.Method(typeof(CarpenterMenu), "resetBounds"),
             postfix: new HarmonyMethod(typeof(CoopValleyMod), nameof(AfterCarpenterBounds)));
         harmony.Patch(AccessTools.Method(typeof(CarpenterMenu), "hasPermissionsToDemolish"),
@@ -163,7 +164,11 @@ public sealed class CoopValleyMod : Mod
     private void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
     {
         if (!Context.IsWorldReady || Game1.activeClickableMenu != null) return;
-        if (config.AutoSelectTool && e.Button.IsUseToolButton()) SelectToolForTarget(e.Cursor.Tile);
+        if (config.AutoSelectTool && e.Button.IsUseToolButton())
+        {
+            Vector2 target = Game1.player.GetToolLocation() / 64f;
+            SelectToolForTarget(new Vector2((int)target.X, (int)target.Y));
+        }
         if (!config.HorsePassenger) return;
         RideState state = ride.Value;
         if (!e.Button.IsActionButton()) return;
@@ -259,6 +264,7 @@ public sealed class CoopValleyMod : Mod
         long id = Game1.player.UniqueMultiplayerID;
         state.RiderId = 0;
         state.Warping = false;
+        Game1.player.CanMove = true;
         Game1.player.Position += new Vector2(48f, 0f);
         if (Game1.IsMasterGame) passengers.Remove(id);
         else Helper.Multiplayer.SendMessage(id, LeaveMessage,
@@ -283,6 +289,8 @@ public sealed class CoopValleyMod : Mod
                 (int)rider.Tile.X, (int)rider.Tile.Y, rider.FacingDirection);
             return;
         }
+        Game1.player.Halt();
+        Game1.player.CanMove = false;
         Game1.player.Position = rider.Position + new Vector2(-12f, -18f);
         Game1.player.faceDirection(rider.FacingDirection);
     }
