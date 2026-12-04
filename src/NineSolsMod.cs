@@ -12,6 +12,7 @@ internal static class NineSolsMod
     internal const string Version = "0.1.4";
     internal const string BundleHash = "93AC71A60476FF4FE9518EF82F48BAB15380E77C718A46CF37495F45FBECFB99";
     internal const string PluginHash = "7926E7E99573454148178F595E25084156971DAFBAC73FCAADDA12FB9EC2F899";
+    private const string LoaderHash = "0F39399EBA05DEA9419781187AE2A6B0555AFCDF1859F1319B6213BE7729013B";
 
     internal static bool Exists(string exe)
     {
@@ -65,8 +66,12 @@ internal static class NineSolsMod
         if (!Exists(exe)) return "0.0.0";
         var root = Path.GetDirectoryName(exe);
         var plugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
-        if (!File.Exists(plugin) || !File.Exists(Path.Combine(root, "winhttp.dll")) ||
-            !File.Exists(Path.Combine(root, "BepInEx", "core", "BepInEx.Preloader.dll"))) return "0.0.0";
+        if (!File.Exists(plugin) ||
+            !(BundledLoaderPresent(Path.Combine(root, "winhttp.dll")) ||
+              BundledLoaderPresent(Path.Combine(root, "version.dll"))) ||
+            !File.Exists(Path.Combine(root, "doorstop_config.ini")) ||
+            !File.Exists(Path.Combine(root, "BepInEx", "core", "BepInEx.Preloader.dll")) ||
+            !File.Exists(Path.Combine(root, "unityjit_win32_corlib", "mscorlib.dll"))) return "0.0.0";
         var hash = Hash(File.ReadAllBytes(plugin));
         if (hash.Equals(PluginHash, StringComparison.OrdinalIgnoreCase)) return Version;
         var marker = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.version");
@@ -92,6 +97,29 @@ internal static class NineSolsMod
                 File.ReadAllText(log).Contains("Cooperativo local iniciado.");
         }
         catch { return false; }
+    }
+
+    private static bool BundledLoaderPresent(string path)
+    {
+        try { return File.Exists(path) && Hash(File.ReadAllBytes(path)) == LoaderHash; }
+        catch { return false; }
+    }
+
+    internal static bool WillUseAlternativeLoader(string exe)
+    {
+        if (!Exists(exe)) return false;
+        var root = Path.GetDirectoryName(exe);
+        var plugins = Path.Combine(root, "BepInEx", "plugins");
+        return AlternativeLoaderActive(exe) ||
+            ((File.Exists(Path.Combine(plugins, "LocalCoopPrototype.version")) ||
+              File.Exists(Path.Combine(plugins, "LocalCoopPrototype.dll"))) &&
+             !File.Exists(Path.Combine(root, "BepInEx", "LogOutput.log")));
+    }
+
+    internal static bool AlternativeLoaderActive(string exe)
+    {
+        return Exists(exe) && File.Exists(Path.Combine(Path.GetDirectoryName(exe),
+            "BepInEx", "plugins", "cooplauncher-loader-version.txt"));
     }
 
     internal static bool LoadedSince(string exe, DateTime startedUtc)
@@ -121,14 +149,40 @@ internal static class NineSolsMod
         string plugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
         string log = Path.Combine(root, "BepInEx", "LogOutput.log");
         report.AppendLine("winhttp.dll: " + File.Exists(loader));
+        report.AppendLine("winhttp.dll do pacote: " + BundledLoaderPresent(loader));
         report.AppendLine("winhttp.dll anterior: " + File.Exists(loader + ".cooplauncher.previous"));
+        report.AppendLine("winhttp.dll desativado pelo reparo: " + File.Exists(loader + ".cooplauncher.disabled"));
         report.AppendLine("version.dll: " + File.Exists(alternative));
+        report.AppendLine("version.dll do pacote: " + BundledLoaderPresent(alternative));
+        report.AppendLine("Proxy alternativo ativo: " + File.Exists(Path.Combine(root, "BepInEx", "plugins", "cooplauncher-loader-version.txt")));
+        report.AppendLine("doorstop_config.ini: " + File.Exists(Path.Combine(root, "doorstop_config.ini")));
         report.AppendLine("BepInEx.Preloader.dll: " + File.Exists(Path.Combine(root, "BepInEx", "core", "BepInEx.Preloader.dll")));
+        report.AppendLine("mscorlib.dll do pacote: " + File.Exists(Path.Combine(root, "unityjit_win32_corlib", "mscorlib.dll")));
         report.AppendLine("Plugin: " + File.Exists(plugin));
         report.AppendLine("Versão instalada: " + InstalledVersion(exe));
         report.AppendLine("LogOutput.log: " + File.Exists(log));
         report.AppendLine("output_log.txt: " + File.Exists(Path.Combine(root, "output_log.txt")));
         report.AppendLine("DOORSTOP_DISABLE no Windows: " + (Environment.GetEnvironmentVariable("DOORSTOP_DISABLE") ?? "não definido"));
+        if (!File.Exists(log) && File.Exists(Path.Combine(root, "output_log.txt")))
+        {
+            try
+            {
+                report.AppendLine("Últimas linhas de output_log.txt:");
+                using (var stream = new FileStream(Path.Combine(root, "output_log.txt"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    if (stream.Length > 32768) stream.Seek(-32768, SeekOrigin.End);
+                    using (var reader = new StreamReader(stream, Encoding.UTF8, true))
+                    {
+                        foreach (string raw in reader.ReadToEnd().Split('\n').Reverse().Take(12).Reverse())
+                        {
+                            string line = raw.TrimEnd('\r');
+                            report.AppendLine(line.Length > 250 ? line.Substring(0, 250) : line);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { report.AppendLine("Não foi possível ler output_log.txt: " + ex.Message); }
+        }
         if (File.Exists(log))
         {
             try
@@ -168,6 +222,8 @@ internal static class NineSolsMod
             throw new InvalidDataException("O pacote Nine Sols não passou na verificação SHA-256.");
         var root = Path.GetDirectoryName(exe);
         VerifyWritable(root);
+        var alternativeMarker = Path.Combine(root, "BepInEx", "plugins", "cooplauncher-loader-version.txt");
+        bool useAlternative = WillUseAlternativeLoader(exe);
         using (var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
         {
             var plugin = archive.GetEntry("BepInEx/plugins/LocalCoopPrototype.dll");
@@ -180,10 +236,27 @@ internal static class NineSolsMod
                 if (!Hash(output.ToArray()).Equals(pluginHash, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("Plugin Nine Sols não corresponde ao pacote.");
             }
+            byte[] loaderBytes;
+            using (var input = loader.Open())
+            using (var output = new MemoryStream())
+            {
+                input.CopyTo(output);
+                loaderBytes = output.ToArray();
+            }
+            if (Hash(loaderBytes) != LoaderHash)
+                throw new InvalidDataException("Carregador Nine Sols não corresponde ao pacote.");
+            var alternative = Path.Combine(root, "version.dll");
+            var primary = Path.Combine(root, "winhttp.dll");
+            var disabled = primary + ".cooplauncher.disabled";
+            if (useAlternative && File.Exists(alternative) && !BundledLoaderPresent(alternative))
+                throw new InvalidOperationException("Esta instalação já tem um version.dll diferente. O Coop Launcher não vai substituí-lo. Clique Copiar diagnóstico e envie o texto.");
+            if (useAlternative && File.Exists(primary) && File.Exists(disabled))
+                throw new InvalidOperationException("Há dois carregadores winhttp.dll nesta instalação. Clique Copiar diagnóstico antes de reparar.");
             var absoluteRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             foreach (var entry in archive.Entries)
             {
                 if (String.IsNullOrEmpty(entry.Name)) continue;
+                if (useAlternative && entry.FullName.Equals("winhttp.dll", StringComparison.OrdinalIgnoreCase)) continue;
                 var target = Path.GetFullPath(Path.Combine(root, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
                 if (!target.StartsWith(absoluteRoot, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("Caminho inválido no pacote Nine Sols.");
@@ -202,6 +275,12 @@ internal static class NineSolsMod
                     }
                     File.WriteAllBytes(target, content);
                 }
+            }
+            if (useAlternative)
+            {
+                if (!File.Exists(alternative)) File.WriteAllBytes(alternative, loaderBytes);
+                if (File.Exists(primary)) File.Move(primary, disabled);
+                File.WriteAllText(alternativeMarker, "version.dll");
             }
         }
         var installedPlugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
