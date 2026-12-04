@@ -69,7 +69,7 @@ internal static class NineSolsMod
         if (!File.Exists(plugin) ||
             !(BundledLoaderPresent(Path.Combine(root, "winhttp.dll")) ||
               BundledLoaderPresent(Path.Combine(root, "version.dll"))) ||
-            !File.Exists(Path.Combine(root, "doorstop_config.ini")) ||
+            !ConfiguredSearchPath(root) ||
             !File.Exists(Path.Combine(root, "BepInEx", "core", "BepInEx.Preloader.dll")) ||
             !File.Exists(Path.Combine(root, "unityjit_win32_corlib", "mscorlib.dll"))) return "0.0.0";
         var hash = Hash(File.ReadAllBytes(plugin));
@@ -122,6 +122,17 @@ internal static class NineSolsMod
     private static bool BundledLoaderPresent(string path)
     {
         try { return File.Exists(path) && Hash(File.ReadAllBytes(path)) == LoaderHash; }
+        catch { return false; }
+    }
+
+    private static bool ConfiguredSearchPath(string root)
+    {
+        try
+        {
+            string config = Path.Combine(root, "doorstop_config.ini");
+            return File.Exists(config) && File.ReadAllText(config).Contains(
+                "dll_search_path_override = " + Path.Combine(root, "unityjit_win32_corlib"));
+        }
         catch { return false; }
     }
 
@@ -180,6 +191,7 @@ internal static class NineSolsMod
         report.AppendLine("version.dll do pacote: " + BundledLoaderPresent(alternative));
         report.AppendLine("Proxy alternativo ativo: " + File.Exists(Path.Combine(root, "BepInEx", "plugins", "cooplauncher-loader-version.txt")));
         report.AppendLine("doorstop_config.ini: " + File.Exists(Path.Combine(root, "doorstop_config.ini")));
+        report.AppendLine("Busca Mono configurada para esta pasta: " + ConfiguredSearchPath(root));
         report.AppendLine("BepInEx.Preloader.dll: " + File.Exists(Path.Combine(root, "BepInEx", "core", "BepInEx.Preloader.dll")));
         report.AppendLine("mscorlib.dll do pacote: " + File.Exists(Path.Combine(root, "unityjit_win32_corlib", "mscorlib.dll")));
         report.AppendLine("Plugin: " + File.Exists(plugin));
@@ -408,6 +420,13 @@ internal static class NineSolsMod
                 if (File.Exists(primary)) File.Move(primary, disabled);
                 File.WriteAllText(alternativeMarker, "version.dll");
             }
+            string configPath = Path.Combine(root, "doorstop_config.ini");
+            string configText = File.ReadAllText(configPath);
+            const string relativeSearch = "dll_search_path_override = unityjit_win32_corlib";
+            if (!configText.Contains(relativeSearch))
+                throw new InvalidDataException("O pacote do Nine Sols não contém a configuração esperada do Mono.");
+            File.WriteAllText(configPath, configText.Replace(relativeSearch,
+                "dll_search_path_override = " + Path.Combine(root, "unityjit_win32_corlib")));
         }
         var installedPlugin = Path.Combine(root, "BepInEx", "plugins", "LocalCoopPrototype.dll");
         if (!Hash(File.ReadAllBytes(installedPlugin)).Equals(pluginHash, StringComparison.OrdinalIgnoreCase))

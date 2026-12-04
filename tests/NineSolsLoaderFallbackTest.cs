@@ -26,6 +26,10 @@ internal static class LoaderFallbackTest
         var game = Game(root);
         NineSolsMod.Install(game, zip, NineSolsMod.BundleHash, NineSolsMod.PluginHash, NineSolsMod.Version);
         Check(File.Exists(Path.Combine(root, "winhttp.dll")), "first install lacks winhttp");
+        Check(File.ReadAllText(Path.Combine(root, "doorstop_config.ini")).Contains(
+            "dll_search_path_override = " + Path.Combine(root, "unityjit_win32_corlib")),
+            "Mono search path was not absolute");
+        Check(NineSolsMod.InstalledVersion(game) == "0.1.4", "configuration was not recognized");
         Check(!File.Exists(Path.Combine(root, "version.dll")), "first install switched too early");
         Check(NineSolsMod.WillUseAlternativeLoader(game), "missing log should trigger repair");
         NineSolsMod.Install(game, zip, NineSolsMod.BundleHash, NineSolsMod.PluginHash, NineSolsMod.Version);

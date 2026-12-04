@@ -2,6 +2,11 @@
 
 Launcher de coop para Windows, com BattleBlock Theater, Hollow Knight Family Coop, Rhythm Doctor, Stardew Valley e Nine Sols.
 
+## Versão 0.9.6
+
+- A instalação de Nine Sols grava no `doorstop_config.ini` o caminho absoluto da biblioteca Mono referente ao executável escolhido. O launcher verifica essa configuração antes de considerar os arquivos instalados.
+- Teste local: sem o caminho da biblioteca, a DLL aparecia carregada no processo, mas o BepInEx não criava log. Com o caminho absoluto, o BepInEx e o plugin 0.1.4 carregaram com `winhttp.dll` e com `version.dll` em testes separados. Isso ainda não comprova o resultado da instalação do outro PC.
+
 ## Versão 0.9.5
 
 - No Nine Sols do Game Pass, o executável escolhido em `XboxGames` aparece em execução sob `WindowsApps`. O launcher agora reconhece que são a mesma instalação e não pede para trocar para a pasta protegida.
